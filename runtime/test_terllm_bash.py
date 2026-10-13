@@ -28,7 +28,7 @@ class Fake(socketserver.StreamRequestHandler):
             if f[0] == "q":
                 buf = f[2]
                 comp = next((c[len(buf):] for c in FULL if c.startswith(buf) and c != buf), "")
-                self.wfile.write(f"s\t{f[1]}\t{buf}\t{comp}\n".encode()); self.wfile.flush()
+                self.wfile.write(f"s\t{f[1]}\t{buf}\t{comp}\nd\t{f[1]}\n".encode()); self.wfile.flush()
 
 
 class Term:

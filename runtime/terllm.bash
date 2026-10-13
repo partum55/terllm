@@ -1,4 +1,4 @@
-# terllm for bash >= 5.1: inline command suggestions from a local model (see runtime/terllmd.py).
+# terllm for bash >= 5.1: inline command suggestions from a local model (see cpp/daemon/main.cpp).
 # Usage: source /path/to/terllm.bash          Accept the suggestion: Right arrow / End / Ctrl-E at the end of the line. Never executes anything.
 #
 # Readline cannot draw text it does not own, so the suggestion is real text after the cursor that readline paints as the *active region*
@@ -6,16 +6,17 @@
 [[ $- == *i* ]] || return 0
 (( BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 1) )) || return 0   # READLINE_MARK
 _terllm_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-_terllm_sock=${XDG_RUNTIME_DIR:-/tmp}/terllm.sock
+_terllm_sock=${TERLLM_SOCK:-${XDG_RUNTIME_DIR:-/tmp}/terllm.sock}
+_terllm_bin=$_terllm_dir/../bin/terllmd; [[ -x $_terllm_bin ]] || _terllm_bin=$_terllm_dir/../build/terllmd     # installed package / source checkout
 _terllm_reg=off _terllm_seq=0 _terllm_sugg="" _terllm_line="" _terllm_tail="" _terllm_hn=$HISTCMD
 
 _terllm_connect() {
   [[ -n ${TERLLM_PID:-} ]] && kill -0 "$TERLLM_PID" 2>/dev/null && return 0
   if [[ ! -S $_terllm_sock ]]; then
-    (cd "$_terllm_dir/.." && HISTFILE=$HISTFILE nohup setsid python3 runtime/terllmd.py >/tmp/terllmd.log 2>&1 &)
+    [[ -x $_terllm_bin ]] && (HISTFILE=$HISTFILE nohup setsid "$_terllm_bin" >/tmp/terllmd.log 2>&1 &)
     return 1                                       # daemon is warming up; try again on the next prompt
   fi
-  coproc TERLLM { exec python3 -u "$_terllm_dir/terllm_relay.py" "$_terllm_sock" 2>/dev/null; }
+  coproc TERLLM { exec "$_terllm_bin" --relay "$_terllm_sock" 2>/dev/null; }
 }
 
 _terllm_send() { [[ -n ${TERLLM_PID:-} ]] && printf '%s\n' "$1" >&"${TERLLM[1]}" 2>/dev/null; }
@@ -40,7 +41,8 @@ _terllm_ask() {                                    # $1 = typed text -> _terllm_
   _terllm_send "q"$'\t'"$seq"$'\t'"$1" || return
   while IFS= read -r -t 0.15 -u "${TERLLM[0]}" line; do
     IFS=$'\t' read -r -a f <<<"$line"
-    if [[ ${f[0]} == s && ${f[1]} == "$seq" ]]; then _terllm_sugg=${f[3]-}; return; fi   # answers to older queries are skipped
+    [[ ${f[1]-} == "$seq" ]] || continue                 # answers to older queries are skipped
+    case ${f[0]} in s) _terllm_sugg=${f[3]-} ;; d) return ;; esac   # s: an answer (the instant one, then maybe a better one); d: no more answers
   done
 }
 

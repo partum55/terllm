@@ -3,7 +3,7 @@
 Local AI command autocomplete for **zsh** and **bash**. A 135M-parameter model suggests the rest of the command you are typing as grey ghost text, like
 zsh-autosuggestions, but the suggestion comes from a model that sees your directory, git state and recent commands instead of only matching your history.
 
-- Runs entirely on your CPU through [llama.cpp](https://github.com/ggml-org/llama.cpp). Nothing leaves your machine.
+- Runs entirely on your CPU: one native C++ daemon with [llama.cpp](https://github.com/ggml-org/llama.cpp) linked in, no Python at runtime. Nothing leaves your machine.
 - Never executes anything. It only draws text; accept it with <kbd>→</kbd> / <kbd>End</kbd> (bash also <kbd>Ctrl-E</kbd>) at the end of the line.
 - Also completes files, directories and commands (fish style): the model is shown what tab completion would offer and decides whether to use it.
 
@@ -19,7 +19,7 @@ The package enables terllm in `~/.zshrc` and `~/.bashrc` of every normal user (a
 `apt remove terllm` takes it out again. Open a new terminal. The first one starts the daemon (a few seconds to load the model); it exits after 15
 minutes without a connected shell and the next terminal starts it again.
 
-Requirements: `python3` >= 3.10, an x86-64 CPU with AVX2, zsh, or bash >= 5.1.
+Requirements: an x86-64 CPU with AVX2, and zsh or bash >= 5.1.
 
 ### Manual setup
 
@@ -28,23 +28,33 @@ source /usr/lib/terllm/runtime/terllm.zsh     # zsh (disables zsh-autosuggestion
 source /usr/lib/terllm/runtime/terllm.bash    # bash >= 5.1
 ```
 
-From a clone of this repo you also need a `llama-server` build in `vendor/llama.cpp/build/bin/` and the model in `models/gguf/`
-(`packaging/build-deb.sh` fetches both and shows how they are built).
+### Build from source
+
+```sh
+git clone https://github.com/ggml-org/llama.cpp vendor/llama.cpp && git -C vendor/llama.cpp checkout $(cat packaging/llama.cpp.rev)
+cmake -S . -B build && cmake --build build -j       # build/terllmd; the plugins find it next to the checkout
+./build/terllm_tests                                  # prompt-format parity with the Python reference (cpp/tests/golden.json)
+```
+
+The model goes to `models/gguf/` ([Hugging Face](https://huggingface.co/partum/terllm); `packaging/build-deb.sh` downloads it).
 
 ## How it works
 
 ```
-shell plugin ──unix socket──▶ terllmd.py ──HTTP──▶ llama-server (GGUF model)
- (zsh / bash)                  per-shell context        greedy, 48 tokens
+shell plugin ──unix socket──▶ terllmd (C++, llama.cpp in the same process)
+ (zsh / bash)                  per-shell context, greedy decoding with KV-cache reuse
 ```
 
 1. The plugin reports each finished command (exit code, cwd, venv) and every buffer you type.
 2. The daemon keeps the last commands of each shell and builds the prompt: cwd, `ls`, git status, venv, recent history, the older history commands that
    extend what you typed, and the tab-completion candidates for the word under the cursor.
-3. The model continues the line. A suggestion is shown only up to the point where every token has probability >= 0.8 (`--threshold`), cut at a word boundary.
-4. Stale answers are dropped, so the ghost text always belongs to what is on the line now.
+3. The answer is a hybrid. The most recent matching history command is sent at once (a few ms); the model continues the line and, when it is
+   confident, its suggestion replaces it. The model's suggestion is shown only up to the point where every token has probability >= 0.8
+   (`--threshold`), cut at a word boundary. Decoding stops at the first token that is not confident, since nothing after it would be shown.
+4. A new keystroke cancels the decode of the old prefix and stale answers are dropped, so the ghost text always belongs to what is on the line now.
 
-The prompt format lives in one place, [`datagen/render.py`](datagen/render.py), and is shared by training and runtime.
+The prompt format is defined by [`datagen/render.py`](datagen/render.py) (training) and ported to [`cpp/core/render.cpp`](cpp/core/render.cpp) (runtime);
+`cpp/tests/golden.py` dumps the Python answers for random inputs and `terllm_tests` must match them byte for byte.
 
 ## The model
 
@@ -90,12 +100,15 @@ uv run runtime/hist_baseline.py            # what zsh-autosuggestions (history p
 
 | Path | What |
 |---|---|
-| `runtime/` | daemon (`terllmd.py`), zsh and bash plugins, confidence policy, evaluation scripts |
+| `cpp/` | the daemon (`daemon/`), prompt rendering and policy (`core/`), tests (`tests/`: golden parity, llama-server parity, latency, daemon end to end) |
+| `runtime/` | zsh and bash plugins, evaluation scripts (Python, need a `llama-server` build) |
 | `datagen/` | scenarios, simulator, session builder, prompt renderer, quality gates |
 | `train/` | Modal fine-tuning job |
 | `packaging/` | `.deb` build, maintainer scripts; CI builds it on every push and publishes it on `v*` tags |
 
-Debugging: the daemon logs to `/tmp/terllmd.log`. Build and test: `packaging/build-deb.sh <version>`, `uv run datagen/test_sim.py`.
+Debugging: the daemon logs to `/tmp/terllmd.log`; `TERLLM_SOCK` overrides the socket path. Tests: `./build/terllm_tests`,
+`uv run --no-project python cpp/tests/daemon_test.py`, `uv run --no-project --with pyte python runtime/test_terllm_bash.py`, `uv run datagen/test_sim.py`.
+Package: `packaging/build-deb.sh <version>`.
 
 ## License
 

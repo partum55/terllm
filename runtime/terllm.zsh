@@ -1,16 +1,17 @@
-# terllm: inline command suggestions from a local model (see runtime/terllmd.py).
+# terllm: inline command suggestions from a local model (see cpp/daemon/main.cpp).
 # Usage: source /path/to/terllm.zsh   (disable zsh-autosuggestions first: both draw ghost text in POSTDISPLAY)
 # Accept the suggestion: Right arrow / End at the end of the line.  Never executes anything.
 zmodload zsh/net/socket zsh/system 2>/dev/null || return
 autoload -Uz add-zle-hook-widget add-zsh-hook
 
-typeset -g _terllm_dir="${0:A:h}" _terllm_sock="${XDG_RUNTIME_DIR:-/tmp}/terllm.sock"
+typeset -g _terllm_dir="${0:A:h}" _terllm_sock="${TERLLM_SOCK:-${XDG_RUNTIME_DIR:-/tmp}/terllm.sock}"
+typeset -g _terllm_bin="$_terllm_dir/../bin/terllmd"; [[ -x $_terllm_bin ]] || _terllm_bin="$_terllm_dir/../build/terllmd"   # installed package / source checkout
 typeset -g _terllm_fd _terllm_seq=0 _terllm_sugg="" _terllm_last="" _terllm_lastcmd="" _terllm_qbuf=""
 
 _terllm_connect() {
   [[ -n $_terllm_fd ]] && return 0
   if [[ ! -S $_terllm_sock ]]; then
-    (cd $_terllm_dir/.. && nohup python3 runtime/terllmd.py >/tmp/terllmd.log 2>&1 &)
+    [[ -x $_terllm_bin ]] && (HISTFILE=$HISTFILE nohup $_terllm_bin >/tmp/terllmd.log 2>&1 &)
     return 1                                   # daemon is warming up; try again on the next prompt
   fi
   zsocket $_terllm_sock 2>/dev/null || return 1

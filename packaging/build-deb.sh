@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build dist/terllm_<version>_amd64.deb. The package is the repo layout rooted at /usr/lib/terllm (terllmd.py finds llama-server, the model and
-# its helper modules relative to itself), plus a portable CPU llama-server (AVX2, $ORIGIN rpath) built from vendor/llama.cpp.
+# Build dist/terllm_<version>_amd64.deb: /usr/lib/terllm/{bin/terllmd, runtime/ (shell plugins), models/gguf/}. terllmd is one static binary
+# (portable AVX2 CPU build with llama.cpp linked in), it finds the model relative to itself.
 #   packaging/build-deb.sh 0.3.0 [models/gguf/terllm-v3-q4_k_m.gguf]       needs: cmake, g++, fakeroot, dpkg-deb, curl, git (llama.cpp and the model are fetched when missing)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,29 +13,24 @@ if [ ! -f "$MODEL" ]; then                               # the model lives on Hu
   b=$(basename "$MODEL"); v=${b#terllm-}; v=${v%%-*}; mkdir -p "$(dirname "$MODEL")"
   curl -fL --retry 3 -o "$MODEL" "https://huggingface.co/partum/terllm/resolve/main/$v/$b"
 fi
-LL=${LLAMA_BUILD:-packaging/_build}                      # reused when it already holds a llama-server
-if [ ! -x "$LL/bin/llama-server" ]; then
-  cmake -S vendor/llama.cpp -B "$LL" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON \
-    -DGGML_AVX512=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN'
-  cmake --build "$LL" --target llama-server -j"$(nproc)"
-fi
+B=${TERLLM_BUILD:-packaging/_build}                       # cmake build dir: static llama.cpp + terllmd, reused between runs (CI caches it)
+cmake -S . -B "$B" -DCMAKE_BUILD_TYPE=Release -DTERLLM_PORTABLE=ON -DTERLLM_MODEL="$(basename "$MODEL")" >/dev/null
+cmake --build "$B" --target terllmd terllm_tests -j"$(nproc)"
+"$B/terllm_tests"                                         # prompt-format parity with the Python reference: no package without it
 S=$(mktemp -d); trap 'rm -rf "$S"' EXIT
 R=$S/usr/lib/terllm
-install -d "$R/runtime" "$R/datagen" "$R/vendor/llama.cpp/build/bin" "$R/models/gguf" "$S/DEBIAN" "$S/usr/share/doc/terllm"
-install -m644 runtime/terllmd.py runtime/policy.py runtime/hist_baseline.py runtime/terllm.zsh runtime/terllm.bash runtime/terllm_relay.py "$R/runtime/"
-install -m644 datagen/render.py datagen/quality.py datagen/bins.txt "$R/datagen/"
-cp -a "$LL"/bin/llama-server "$LL"/bin/*.so* "$R/vendor/llama.cpp/build/bin/"
-strip --strip-unneeded "$R"/vendor/llama.cpp/build/bin/* 2>/dev/null || true
+install -d "$R/runtime" "$R/bin" "$R/models/gguf" "$S/DEBIAN" "$S/usr/share/doc/terllm"
+install -m644 runtime/terllm.zsh runtime/terllm.bash "$R/runtime/"
+install -m755 -s "$B/terllmd" "$R/bin/terllmd"
 install -m644 "$MODEL" "$R/models/gguf/$(basename "$MODEL")"
 install -m755 packaging/postinst packaging/postrm "$S/DEBIAN/"
 install -m644 packaging/copyright "$S/usr/share/doc/terllm/copyright"
-sed -i "s#terllm-v3-q4_k_m.gguf#$(basename "$MODEL")#" "$R/runtime/terllmd.py"        # default model of the packaged daemon
 cat > "$S/DEBIAN/control" <<CTL
 Package: terllm
 Version: $VER
 Architecture: amd64
 Maintainer: Nazar Mykhailyshchuk <partumyt@gmail.com>
-Depends: python3 (>= 3.10), libc6, libstdc++6, libgcc-s1, libgomp1
+Depends: libc6, libstdc++6, libgcc-s1, libgomp1
 Recommends: zsh
 Section: shells
 Priority: optional

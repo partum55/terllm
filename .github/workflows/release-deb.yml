@@ -16,7 +16,8 @@ jobs:
       - uses: actions/cache@v4                 # the portable llama-server build (about 6 min from scratch)
         with:
           path: packaging/_build
-          key: llama-${{ hashFiles('packaging/llama.cpp.rev', 'packaging/build-deb.sh') }}
+          # only the llama.cpp part is worth caching; terllmd itself rebuilds in seconds
+          key: llama-${{ hashFiles('packaging/llama.cpp.rev', 'packaging/build-deb.sh', 'CMakeLists.txt') }}
       - run: packaging/test_maint.sh
       - name: Build
         run: |
