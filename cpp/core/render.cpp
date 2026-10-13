@@ -1,5 +1,7 @@
 #include "render.hpp"
 
+#include "utf8.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <set>
@@ -19,52 +21,6 @@ const std::set<std::string> CORE_BINS = {
 bool starts(const std::string& s, const std::string& p) { return s.size() >= p.size() && s.compare(0, p.size(), p) == 0; }
 bool ends(const std::string& s, const std::string& p) { return s.size() >= p.size() && s.compare(s.size() - p.size(), p.size(), p) == 0; }
 bool has_nocomp(const std::string& s) { return s.find_first_of(NOCOMP) != std::string::npos; }       // NOCOMP is ASCII: bytes are enough
-
-// -- UTF-8 -> code points (invalid bytes count as one code point each)
-std::vector<std::pair<size_t, uint32_t>> cps(const std::string& s) {         // (byte offset, code point)
-    std::vector<std::pair<size_t, uint32_t>> out;
-    for (size_t i = 0; i < s.size();) {
-        unsigned char c = s[i];
-        int n = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : (c >> 3) == 30 ? 4 : 1;
-        if (i + n > s.size()) n = 1;
-        uint32_t cp = n == 1 ? c : c & (0xFF >> (n + 1));
-        for (int k = 1; k < n; k++) cp = (cp << 6) | (s[i + k] & 0x3F);
-        out.push_back({i, cp});
-        i += n;
-    }
-    return out;
-}
-
-bool is_space(uint32_t c) {                                                   // str.isspace
-    return (c >= 9 && c <= 13) || (c >= 0x1c && c <= 0x20) || c == 0x85 || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 ||
-           c == 0x202F || c == 0x205F || c == 0x3000;
-}
-
-bool blank(const std::string& s) {                                            // not s.strip()
-    for (auto& [_, c] : cps(s)) if (!is_space(c)) return false;
-    return true;
-}
-
-std::string cp_prefix(const std::string& s, size_t n) {                       // s[:n]
-    auto v = cps(s);
-    return n >= v.size() ? s : s.substr(0, v[n].first);
-}
-
-std::vector<std::string> splitlines(const std::string& s) {
-    std::vector<std::string> out;
-    auto v = cps(s);
-    size_t start = 0;                                                         // byte offset of the current line
-    for (size_t k = 0; k < v.size(); k++) {
-        uint32_t c = v[k].second;
-        bool brk = c == '\n' || c == '\r' || c == 0x0b || c == 0x0c || (c >= 0x1c && c <= 0x1e) || c == 0x85 || c == 0x2028 || c == 0x2029;
-        if (!brk) continue;
-        out.push_back(s.substr(start, v[k].first - start));
-        if (c == '\r' && k + 1 < v.size() && v[k + 1].second == '\n') k++;
-        start = k + 1 < v.size() ? v[k + 1].first : s.size();
-    }
-    if (start < s.size()) out.push_back(s.substr(start));
-    return out;
-}
 
 std::string clip(std::string s, size_t lines, size_t chars) {
     size_t a = s.find_first_not_of('\n'), b = s.find_last_not_of('\n');       // s.strip("\n")
@@ -95,8 +51,6 @@ std::string join(const std::vector<std::string>& v, const std::string& sep, size
 }
 
 }  // namespace
-
-size_t cp_len(const std::string& s) { return cps(s).size(); }
 
 bool name_less(const std::string& a, const std::string& b) {
     auto key = [](const std::string& s) {

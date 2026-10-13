@@ -43,7 +43,7 @@ def disp(t):
     return {k: v for k, v in t.items()}
 
 
-out = {"fs": [], "hist": [], "ctx": [], "policy": []}
+out = {"fs": [], "hist": [], "ctx": [], "policy": [], "rng": []}
 
 for _ in range(450):
     t = tree()
@@ -96,6 +96,16 @@ for _ in range(500):
     toks = [[rng.choice(TOK), rng.choice([0.99, 0.95, 0.9, 0.81, 0.8, 0.79, 0.5, 0.1, 1.0])] for _ in range(rng.randrange(0, 9))]
     thr = rng.choice([0.5, 0.7, 0.8, 0.9, 0.95])
     out["policy"].append({"toks": toks, "thr": thr, "expect": policy.confident_prefix([tuple(x) for x in toks], thr)})
+
+for seed in [0, 1, 7, 12345, 99999999, 2**32 - 1, 2**32, 2**40 + 7, 10**13 + 5, "s-abc", "task/0", "é", "x" * 100]:
+    r = random.Random(seed)
+    seq = [r.random(), r.getrandbits(1), r.getrandbits(17), r.getrandbits(32), r.getrandbits(33), r.getrandbits(40), r.getrandbits(64), r.randrange(1), r.randrange(1), r.randrange(2),
+           r.randrange(10), r.randrange(10**8), r.randrange(3, 40), r.randint(0, 2), r.randint(2, 4)]
+    xs = list(range(10)); r.shuffle(xs); seq.append(xs)
+    xs = list(range(7)); r.shuffle(xs); seq.append(xs)
+    seq += [r.sample(list(range(8)), 3), r.sample(list(range(100)), 2), r.sample(list(range(60)), 10), r.sample(list(range(15)), 15), r.choice(list("abcdefgh")),
+            [r.randrange(5) for _ in range(5)], r.random()]
+    out["rng"].append({"seed": seed, "seq": seq})
 
 p = ROOT / "cpp/tests/golden.json"
 p.write_text(json.dumps(out, ensure_ascii=False))

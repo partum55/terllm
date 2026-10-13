@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "utf8.hpp"
+
 namespace terllm {
 
 constexpr int MAX_CANDS = 3, CAND_CHARS = 160, HIST = 6, LS_MAX = 30, GIT_MAX = 8, FS_SHOW = 8, FS_MATCHES = 20;
@@ -38,6 +40,5 @@ std::vector<std::string> fs_cands(const std::string& typed, const std::string& c
 
 // Sort order of `ls -A` in the simulator and the daemon: (lower().lstrip("."), s). ponytail: ASCII-only lower(), non-ASCII names sort by bytes.
 bool name_less(const std::string& a, const std::string& b);
-size_t cp_len(const std::string& s);                          // code points, like len(str)
 
 }  // namespace terllm
