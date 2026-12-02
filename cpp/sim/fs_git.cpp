@@ -1,6 +1,8 @@
 // fs.py, git.py, errors.py and fixtures.py of the Python simulator.
 #include <algorithm>
+#include <atomic>
 #include <fstream>
+#include <mutex>
 #include <sstream>
 
 #include "fixtures_data.hpp"
@@ -16,24 +18,27 @@ using py::starts;
 namespace {
 std::string DATA_DIR = "data/harvest";
 struct ErrEnt { int exit; std::string out, err; };
-std::map<std::string, ErrEnt>* CORPUS = nullptr;
+std::atomic<const std::map<std::string, ErrEnt>*> CORPUS{nullptr};
+std::mutex CORPUS_MU;
 }  // namespace
 
-void set_data_dir(const std::string& dir) {
+void set_data_dir(const std::string& dir) {                                                  // not thread-safe: call before any simulation starts
+    std::lock_guard<std::mutex> l(CORPUS_MU);
     DATA_DIR = dir;
-    delete CORPUS;
-    CORPUS = nullptr;
+    CORPUS.store(nullptr);                                                                    // the old table is leaked: tests switch directories at most a few times
 }
 
-static const std::map<std::string, ErrEnt>& corpus() {
-    if (!CORPUS) {
-        std::ifstream f(DATA_DIR + "/errors.json");
-        if (!f) throw std::runtime_error("cannot read " + DATA_DIR + "/errors.json");
-        ordered_json j = ordered_json::parse(f);
-        CORPUS = new std::map<std::string, ErrEnt>();
-        for (auto& [k, e] : j.items()) (*CORPUS)[k] = {e["exit"].get<int>(), e["stdout"].get<std::string>(), e["stderr"].get<std::string>()};
-    }
-    return *CORPUS;
+static const std::map<std::string, ErrEnt>& corpus() {                                       // lazy and thread-safe: generator workers all call it
+    if (const auto* p = CORPUS.load(std::memory_order_acquire)) return *p;
+    std::lock_guard<std::mutex> l(CORPUS_MU);
+    if (const auto* p = CORPUS.load()) return *p;
+    std::ifstream f(DATA_DIR + "/errors.json");
+    if (!f) throw std::runtime_error("cannot read " + DATA_DIR + "/errors.json");
+    ordered_json j = ordered_json::parse(f);
+    auto* m = new std::map<std::string, ErrEnt>();
+    for (auto& [k, e] : j.items()) (*m)[k] = {e["exit"].get<int>(), e["stdout"].get<std::string>(), e["stderr"].get<std::string>()};
+    CORPUS.store(m, std::memory_order_release);
+    return *m;
 }
 
 static std::string pyformat(const std::string& t, const Params& p) {                    // str.format(**p): {name}, {{ and }}

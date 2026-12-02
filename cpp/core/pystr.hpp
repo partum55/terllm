@@ -162,16 +162,33 @@ inline bool fnmatch_here(const std::string& n, size_t ni, const std::string& p, 
 inline bool fnmatchcase(const std::string& name, const std::string& pat) { return fnmatch_here(name, 0, pat, 0); }
 
 // -- repr(str)
+inline bool py_printable(uint32_t c) {                                                  // str.isprintable() for the code points that matter here
+    if (c < 0x20 || c == 0x7f) return false;
+    if (c < 0x7f) return true;
+    if (c <= 0xa0 || c == 0xad) return false;                                           // C1 controls, NBSP, soft hyphen
+    if (c == 0x1680 || (c >= 0x2000 && c <= 0x200f) || (c >= 0x2028 && c <= 0x202f) || (c >= 0x205f && c <= 0x206f) || c == 0x3000 || c == 0xfeff) return false;
+    if ((c >= 0x600 && c <= 0x605) || c == 0x61c || c == 0x6dd || c == 0x70f || c == 0x180e || (c >= 0xd800 && c <= 0xf8ff) || (c >= 0xfff9 && c <= 0xfffb)) return false;
+    if (c == 0xe0001 || (c >= 0xe0020 && c <= 0xe007f) || c >= 0xf0000) return false;
+    return true;
+}
 inline std::string repr(const std::string& s) {
     char q = has(s, "'") && !has(s, "\"") ? '"' : '\'';
     std::string out(1, q);
-    for (unsigned char c : s) {
-        if (c == (unsigned char)q || c == '\\') { out += '\\'; out += c; }
+    auto v = cps(s);
+    for (size_t k = 0; k < v.size(); k++) {
+        uint32_t c = v[k].second;
+        size_t end = k + 1 < v.size() ? v[k + 1].first : s.size();
+        char b[16];
+        if (c == (uint32_t)(unsigned char)q || c == '\\') { out += '\\'; out += (char)c; }
         else if (c == '\t') out += "\\t";
         else if (c == '\n') out += "\\n";
         else if (c == '\r') out += "\\r";
-        else if (c < 0x20 || c == 0x7f) { char b[8]; snprintf(b, sizeof b, "\\x%02x", c); out += b; }
-        else out += c;
+        else if (!py_printable(c)) {
+            if (c < 0x100) snprintf(b, sizeof b, "\\x%02x", c);
+            else if (c < 0x10000) snprintf(b, sizeof b, "\\u%04x", c);
+            else snprintf(b, sizeof b, "\\U%08x", c);
+            out += b;
+        } else out += s.substr(v[k].first, end - v[k].first);
     }
     return out + q;
 }
@@ -182,9 +199,9 @@ inline std::string repr(const Strs& v) {                                        
 }
 
 // -- json.dumps(obj[, indent]) with Python's separators and ensure_ascii=True
-inline void dump_str(const std::string& s, std::string& out) {
+inline void dump_str(const std::string& s, std::string& out, bool ascii = true) {
     out += '"';
-    for (auto& [_, c] : cps(s)) {
+    for (auto& [off, c] : cps(s)) {
         char b[16];
         if (c == '"') out += "\\\"";
         else if (c == '\\') out += "\\\\";
@@ -193,14 +210,15 @@ inline void dump_str(const std::string& s, std::string& out) {
         else if (c == '\t') out += "\\t";
         else if (c == '\b') out += "\\b";
         else if (c == '\f') out += "\\f";
-        else if (c < 0x20 || c == 0x7f) { snprintf(b, sizeof b, "\\u%04x", c); out += b; }
+        else if (c < 0x20 || (ascii && c == 0x7f)) { snprintf(b, sizeof b, "\\u%04x", c); out += b; }
         else if (c < 0x80) out += (char)c;
+        else if (!ascii) out += s.substr(off, c < 0x800 ? 2 : c < 0x10000 ? 3 : 4);
         else if (c < 0x10000) { snprintf(b, sizeof b, "\\u%04x", c); out += b; }
         else { c -= 0x10000; snprintf(b, sizeof b, "\\u%04x\\u%04x", 0xd800 + (c >> 10), 0xdc00 + (c & 0x3ff)); out += b; }
     }
     out += '"';
 }
-inline void dump_val(const nlohmann::ordered_json& j, int indent, int level, std::string& out) {
+inline void dump_val(const nlohmann::ordered_json& j, int indent, int level, std::string& out, bool ascii = true) {
     using J = nlohmann::ordered_json;
     auto nl = [&](int lv) { if (indent >= 0) out += "\n" + std::string(indent * lv, ' '); };
     if (j.is_object()) {
@@ -211,9 +229,9 @@ inline void dump_val(const nlohmann::ordered_json& j, int indent, int level, std
             if (!first) out += indent >= 0 ? "," : ", ";
             first = false;
             nl(level + 1);
-            dump_str(k, out);
+            dump_str(k, out, ascii);
             out += ": ";
-            dump_val(v, indent, level + 1, out);
+            dump_val(v, indent, level + 1, out, ascii);
         }
         nl(level);
         out += '}';
@@ -223,18 +241,18 @@ inline void dump_val(const nlohmann::ordered_json& j, int indent, int level, std
         for (size_t i = 0; i < j.size(); i++) {
             if (i) out += indent >= 0 ? "," : ", ";
             nl(level + 1);
-            dump_val(j[i], indent, level + 1, out);
+            dump_val(j[i], indent, level + 1, out, ascii);
         }
         nl(level);
         out += ']';
-    } else if (j.is_string()) dump_str(j.get<std::string>(), out);
+    } else if (j.is_string()) dump_str(j.get<std::string>(), out, ascii);
     else if (j.is_boolean()) out += j.get<bool>() ? "true" : "false";
     else if (j.is_null()) out += "null";
     else out += j.dump();
 }
-inline std::string json_dumps(const nlohmann::ordered_json& j, int indent = -1) {
+inline std::string json_dumps(const nlohmann::ordered_json& j, int indent = -1, bool ascii = true) {
     std::string out;
-    dump_val(j, indent, 0, out);
+    dump_val(j, indent, 0, out, ascii);
     return out;
 }
 

@@ -70,6 +70,7 @@ Testing/
 # terllm
 data/*
 !data/SOURCES.md
+!data/harvest/
 !data/sessions/
 data/sessions/*/*
 !data/sessions/*/manifest.json

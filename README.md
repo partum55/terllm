@@ -53,18 +53,18 @@ shell plugin ──unix socket──▶ terllmd (C++, llama.cpp in the same proc
    (`--threshold`), cut at a word boundary. Decoding stops at the first token that is not confident, since nothing after it would be shown.
 4. A new keystroke cancels the decode of the old prefix and stale answers are dropped, so the ghost text always belongs to what is on the line now.
 
-The prompt format is defined by [`datagen/render.py`](datagen/render.py) (training) and ported to [`cpp/core/render.cpp`](cpp/core/render.cpp) (runtime);
-`cpp/tests/golden.py` dumps the Python answers for random inputs and `terllm_tests` must match them byte for byte.
+The prompt format is defined once, in [`cpp/core/render.cpp`](cpp/core/render.cpp), and used by both the corpus exporter and the daemon;
+`terllm_tests` checks it against recorded answers (`cpp/tests/golden.json`) byte for byte.
 
 ## The model
 
 [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) fine-tuned (loss on the completion only) on a synthetic corpus of shell sessions:
 
 - ~200k sessions in 8 classes (error recovery, routine git/tools, state-dependent actions, chained commands, navigation, paths, text-to-command, created-then-used files).
-- Sessions are scripted from seed scenarios (`datagen/scenarios/`), executed by a shell/git/filesystem simulator (`datagen/sim/`) and validated against a real
+- Sessions are scripted from seed scenarios (`scenarios/`), executed by a shell/git/filesystem simulator (`cpp/sim/`) and validated against a real
   Ubuntu container. Text-to-command pairs come from [tldr-pages](https://github.com/tldr-pages/tldr) and [NL2Bash](https://github.com/TellinaTool/nl2bash)
   (see [`data/SOURCES.md`](data/SOURCES.md) for licenses).
-- Trained on [Modal](https://modal.com) (`train/modal_app.py`), quantized to GGUF `q4_k_m`. Weights: [huggingface.co/partum/terllm](https://huggingface.co/partum/terllm).
+- Trained on a Colab/CUDA GPU (`train/train.py`), quantized to GGUF `q4_k_m`. Weights: [huggingface.co/partum/terllm](https://huggingface.co/partum/terllm).
 
 ### How good is it
 
@@ -73,7 +73,7 @@ Honest numbers, all measured on synthetic data:
 | Check | Result |
 |---|---|
 | Exact match of the whole completion, held-out synthetic sessions | ~61% |
-| Path arguments with fresh names (`runtime/fs_eval.py`) | 73.5% (v2 without the candidate list: 33%) |
+| Path arguments with fresh names (`tools/fs_eval.py`) | 73.5% (v2 without the candidate list: 33%) |
 | Path arguments in unseen command / directory shapes | ~15% (n=61) |
 
 The model generalises across names but not yet across command and tree shapes, and synthetic scores overstate real use. The number that matters is
@@ -85,8 +85,8 @@ The daemon appends a local log of what it suggested for every prefix you typed a
 (mode 0600, never uploaded, records that look like they contain secrets are skipped). Then:
 
 ```sh
-uv run runtime/shadow_report.py            # precision and characters saved per confidence threshold
-uv run runtime/hist_baseline.py            # what zsh-autosuggestions (history prefix match) achieves on your ~/.zsh_history
+uv run tools/shadow_report.py            # precision and characters saved per confidence threshold
+uv run tools/hist_baseline.py            # what zsh-autosuggestions (history prefix match) achieves on your ~/.zsh_history
 ```
 
 ## Known limits
@@ -101,13 +101,16 @@ uv run runtime/hist_baseline.py            # what zsh-autosuggestions (history p
 | Path | What |
 |---|---|
 | `cpp/` | the daemon (`daemon/`), prompt rendering and policy (`core/`), tests (`tests/`: golden parity, llama-server parity, latency, daemon end to end) |
-| `runtime/` | zsh and bash plugins, evaluation scripts (Python, need a `llama-server` build) |
-| `datagen/` | scenarios, simulator, session builder, prompt renderer, quality gates |
-| `train/` | Modal fine-tuning job |
+| `cpp/sim`, `cpp/gen` | `terllm-data`: shell/git simulator, session builder, quality gates, corpus export (C++) |
+| `scenarios/` | seed scenarios (YAML) and the command list for the prompt renderer |
+| `sandbox/` | Docker image and `sandbox.sh` used to validate the simulator against a real shell; `harvest.py` collects error/flag data |
+| `runtime/` | zsh and bash plugins |
+| `tools/` | Python evaluation scripts (need a `llama-server` build): shadow report, history baseline, EM/latency bench |
+| `train/` | `train.py`: fine-tuning on a CUDA GPU (Colab); the only Python in the training path |
 | `packaging/` | `.deb` build, maintainer scripts; CI builds it on every push and publishes it on `v*` tags |
 
 Debugging: the daemon logs to `/tmp/terllmd.log`; `TERLLM_SOCK` overrides the socket path. Tests: `./build/terllm_tests`,
-`uv run --no-project python cpp/tests/daemon_test.py`, `uv run --no-project --with pyte python runtime/test_terllm_bash.py`, `uv run datagen/test_sim.py`.
+`uv run --no-project python cpp/tests/daemon_test.py`, `uv run --no-project --with pyte python tools/test_terllm_bash.py`.
 Package: `packaging/build-deb.sh <version>`.
 
 ## License

@@ -1,4 +1,4 @@
-// The YAML subset of datagen/scenarios/*.yaml and probes.yaml: block mappings/sequences, flow {..} and [..], plain/'..'/".." scalars, # comments.
+// The YAML subset of scenarios/*.yaml: block mappings/sequences, flow {..} and [..], plain/'..'/".." scalars, # comments.
 // Result is ordered_json (keys keep their file order, like a Python dict). Checked against PyYAML on every scenario file (cpp/tests/yaml_check.py).
 #pragma once
 #include <algorithm>

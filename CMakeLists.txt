@@ -38,8 +38,8 @@ target_link_libraries(terllm_sim PUBLIC terllm_core)
 target_include_directories(terllm_sim PUBLIC cpp/sim)
 target_compile_options(terllm_sim PRIVATE -Wall -Wextra)
 
-add_executable(terllm-data cpp/gen/main.cpp cpp/gen/replay.cpp cpp/gen/yamlcheck.cpp)
-target_link_libraries(terllm-data PRIVATE terllm_sim ${ZSTD_LIB})
+add_executable(terllm-data cpp/gen/main.cpp cpp/gen/replay.cpp cpp/gen/yamlcheck.cpp cpp/gen/wordlists.cpp cpp/gen/sessions.cpp cpp/gen/cmd_make.cpp cpp/gen/quality.cpp cpp/gen/t2c.cpp cpp/gen/build.cpp cpp/gen/export.cpp cpp/gen/tokenizer.cpp)
+target_link_libraries(terllm-data PRIVATE terllm_sim llama Threads::Threads ${ZSTD_LIB})
 target_compile_options(terllm-data PRIVATE -Wall -Wextra)
 
 add_executable(terllmd cpp/daemon/main.cpp cpp/daemon/model.cpp)

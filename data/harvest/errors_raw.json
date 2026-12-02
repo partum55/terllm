@@ -1,0 +1,1052 @@
+{
+ "sh.not_found|bash": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "bash: {cmd}: command not found\n",
+  "cmd": "rg foo",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: rg: command not found\n"
+ },
+ "sh.not_found|zsh": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "zsh: command not found: {cmd}\n",
+  "cmd": "rg foo",
+  "raw_stderr": "zsh:1: command not found: rg\n"
+ },
+ "cd.no_dir|bash": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "bash: cd: {path}: No such file or directory\n",
+  "cmd": "cd nodir",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: cd: nodir: No such file or directory\n"
+ },
+ "cd.no_dir|zsh": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cd: no such file or directory: {path}\n",
+  "cmd": "cd nodir",
+  "raw_stderr": "zsh:cd:1: no such file or directory: nodir\n"
+ },
+ "cd.not_dir|bash": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "bash: cd: {path}: Not a directory\n",
+  "cmd": "cd afile",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: cd: afile: Not a directory\n"
+ },
+ "cd.not_dir|zsh": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cd: not a directory: {path}\n",
+  "cmd": "cd afile",
+  "raw_stderr": "zsh:cd:1: not a directory: afile\n"
+ },
+ "sh.exec_denied|bash": {
+  "exit": 126,
+  "stdout": "",
+  "stderr": "bash: {path}: Permission denied\n",
+  "cmd": "./run.sh",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: ./run.sh: Permission denied\n"
+ },
+ "sh.exec_denied|zsh": {
+  "exit": 126,
+  "stdout": "",
+  "stderr": "zsh: permission denied: {path}\n",
+  "cmd": "./run.sh",
+  "raw_stderr": "zsh:1: permission denied: ./run.sh\n"
+ },
+ "sh.exec_nofile|bash": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "bash: {path}: No such file or directory\n",
+  "cmd": "./nope.sh",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: ./nope.sh: No such file or directory\n"
+ },
+ "sh.exec_nofile|zsh": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "zsh: no such file or directory: {path}\n",
+  "cmd": "./nope.sh",
+  "raw_stderr": "zsh:1: no such file or directory: ./nope.sh\n"
+ },
+ "sh.exec_isdir|bash": {
+  "exit": 126,
+  "stdout": "",
+  "stderr": "bash: {path}: Is a directory\n",
+  "cmd": "./adir",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: ./adir: Is a directory\n"
+ },
+ "sh.exec_isdir|zsh": {
+  "exit": 126,
+  "stdout": "",
+  "stderr": "zsh: permission denied: {path}\n",
+  "cmd": "./adir",
+  "raw_stderr": "zsh:1: permission denied: ./adir\n"
+ },
+ "sh.redir_nodir|bash": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "bash: {path}: No such file or directory\n",
+  "cmd": "echo hi > nodir/out.txt",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: nodir/out.txt: No such file or directory\n"
+ },
+ "sh.redir_nodir|zsh": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "zsh: no such file or directory: {path}\n",
+  "cmd": "echo hi > nodir/out.txt",
+  "raw_stderr": "zsh:1: no such file or directory: nodir/out.txt\n"
+ },
+ "sh.redir_denied|bash": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "bash: {path}: Permission denied\n",
+  "cmd": "echo hi > /etc/hosts",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: /etc/hosts: Permission denied\n"
+ },
+ "sh.redir_denied|zsh": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "zsh: permission denied: {path}\n",
+  "cmd": "echo hi > /etc/hosts",
+  "raw_stderr": "zsh:1: permission denied: /etc/hosts\n"
+ },
+ "source.no_file|bash": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "bash: {path}: No such file or directory\n",
+  "cmd": "source .venv/bin/activate",
+  "raw_stderr": "bash: cannot set terminal process group (1): Inappropriate ioctl for device\nbash: no job control in this shell\nbash: .venv/bin/activate: No such file or directory\n"
+ },
+ "source.no_file|zsh": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "source: no such file or directory: {path}\n",
+  "cmd": "source .venv/bin/activate",
+  "raw_stderr": "zsh:source:1: no such file or directory: .venv/bin/activate\n"
+ },
+ "sh.nomatch|zsh": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "zsh: no matches found: {pattern}\n",
+  "cmd": "ls *.zzz",
+  "raw_stderr": "zsh:1: no matches found: *.zzz\n"
+ },
+ "sh.script_nofile|any": {
+  "exit": 127,
+  "stdout": "",
+  "stderr": "bash: {path}: No such file or directory\n",
+  "cmd": "bash nope.sh",
+  "raw_stderr": "bash: nope.sh: No such file or directory\n"
+ },
+ "mkdir.exists|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mkdir: cannot create directory \u2018{path}\u2019: File exists\n",
+  "cmd": "mkdir adir",
+  "raw_stderr": "mkdir: cannot create directory \u2018adir\u2019: File exists\n"
+ },
+ "mkdir.no_parent|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mkdir: cannot create directory \u2018{path}\u2019: No such file or directory\n",
+  "cmd": "mkdir aa/bb",
+  "raw_stderr": "mkdir: cannot create directory \u2018aa/bb\u2019: No such file or directory\n"
+ },
+ "mkdir.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mkdir: cannot create directory \u2018{path}\u2019: Permission denied\n",
+  "cmd": "mkdir /opt/newdir",
+  "raw_stderr": "mkdir: cannot create directory \u2018/opt/newdir\u2019: Permission denied\n"
+ },
+ "touch.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "touch: cannot touch '{path}': Permission denied\n",
+  "cmd": "touch /etc/newfile",
+  "raw_stderr": "touch: cannot touch '/etc/newfile': Permission denied\n"
+ },
+ "touch.no_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "touch: cannot touch '{path}': No such file or directory\n",
+  "cmd": "touch nodir/f.txt",
+  "raw_stderr": "touch: cannot touch 'nodir/f.txt': No such file or directory\n"
+ },
+ "rm.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rm: cannot remove '{path}': No such file or directory\n",
+  "cmd": "rm nope.txt",
+  "raw_stderr": "rm: cannot remove 'nope.txt': No such file or directory\n"
+ },
+ "rm.is_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rm: cannot remove '{path}': Is a directory\n",
+  "cmd": "rm adir",
+  "raw_stderr": "rm: cannot remove 'adir': Is a directory\n"
+ },
+ "rm.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rm: cannot remove '{path}': Permission denied\n",
+  "cmd": "rm /etc/hosts",
+  "raw_stderr": "rm: cannot remove '/etc/hosts': Permission denied\n"
+ },
+ "rmdir.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rmdir: failed to remove '{path}': No such file or directory\n",
+  "cmd": "rmdir nope",
+  "raw_stderr": "rmdir: failed to remove 'nope': No such file or directory\n"
+ },
+ "rmdir.not_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rmdir: failed to remove '{path}': Not a directory\n",
+  "cmd": "rmdir afile",
+  "raw_stderr": "rmdir: failed to remove 'afile': Not a directory\n"
+ },
+ "rmdir.not_empty|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rmdir: failed to remove '{path}': Directory not empty\n",
+  "cmd": "rmdir adir",
+  "raw_stderr": "rmdir: failed to remove 'adir': Directory not empty\n"
+ },
+ "cp.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cp: cannot stat '{path}': No such file or directory\n",
+  "cmd": "cp nope.txt other.txt",
+  "raw_stderr": "cp: cannot stat 'nope.txt': No such file or directory\n"
+ },
+ "cp.omit_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cp: -r not specified; omitting directory '{path}'\n",
+  "cmd": "cp adir bdir",
+  "raw_stderr": "cp: -r not specified; omitting directory 'adir'\n"
+ },
+ "cp.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cp: cannot create regular file '{target}': Permission denied\n",
+  "cmd": "cp file.txt /usr/local/bin/",
+  "raw_stderr": "cp: cannot create regular file '/usr/local/bin/file.txt': Permission denied\n"
+ },
+ "cp.no_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cp: cannot create regular file '{path}': No such file or directory\n",
+  "cmd": "cp file.txt nodir/file.txt",
+  "raw_stderr": "cp: cannot create regular file 'nodir/file.txt': No such file or directory\n"
+ },
+ "mv.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mv: cannot stat '{path}': No such file or directory\n",
+  "cmd": "mv nope.txt other.txt",
+  "raw_stderr": "mv: cannot stat 'nope.txt': No such file or directory\n"
+ },
+ "mv.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mv: cannot create regular file '{target}': Permission denied\n",
+  "cmd": "mv file.txt /usr/local/bin/",
+  "raw_stderr": "mv: cannot create regular file '/usr/local/bin/file.txt': Permission denied\n"
+ },
+ "mv.no_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "mv: cannot move '{src}' to '{path}': No such file or directory\n",
+  "cmd": "mv file.txt nodir/file.txt",
+  "raw_stderr": "mv: cannot move 'file.txt' to 'nodir/file.txt': No such file or directory\n"
+ },
+ "cat.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cat: {path}: No such file or directory\n",
+  "cmd": "cat nope.txt",
+  "raw_stderr": "cat: nope.txt: No such file or directory\n"
+ },
+ "cat.is_dir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cat: {path}: Is a directory\n",
+  "cmd": "cat adir",
+  "raw_stderr": "cat: adir: Is a directory\n"
+ },
+ "ls.no_file|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "ls: cannot access '{path}': No such file or directory\n",
+  "cmd": "ls nope",
+  "raw_stderr": "ls: cannot access 'nope': No such file or directory\n"
+ },
+ "chmod.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "chmod: cannot access '{path}': No such file or directory\n",
+  "cmd": "chmod +x nope.sh",
+  "raw_stderr": "chmod: cannot access 'nope.sh': No such file or directory\n"
+ },
+ "chmod.denied|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "chmod: changing permissions of '{path}': Operation not permitted\n",
+  "cmd": "chmod +x /etc/hosts",
+  "raw_stderr": "chmod: changing permissions of '/etc/hosts': Operation not permitted\n"
+ },
+ "ln.exists|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ln: failed to create symbolic link '{path}': File exists\n",
+  "cmd": "ln -s a b",
+  "raw_stderr": "ln: failed to create symbolic link 'b': File exists\n"
+ },
+ "grep.no_file|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "grep: {path}: No such file or directory\n",
+  "cmd": "grep foo nope.txt",
+  "raw_stderr": "grep: nope.txt: No such file or directory\n"
+ },
+ "tar.no_file|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "tar (child): {file}: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+  "cmd": "tar xzf nope.tar.gz",
+  "raw_stderr": "tar (child): nope.tar.gz: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n"
+ },
+ "tar.not_gzip|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+  "cmd": "tar xzf plain.tar.gz",
+  "raw_stderr": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n"
+ },
+ "tar.not_tar|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\n",
+  "cmd": "tar xf plain.txt",
+  "raw_stderr": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\n"
+ },
+ "tar.no_such|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "tar: {path}: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+  "cmd": "tar czf out.tgz nope",
+  "raw_stderr": "tar: nope: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+ },
+ "unzip.no_file|any": {
+  "exit": 9,
+  "stdout": "",
+  "stderr": "unzip:  cannot find or open {file}, {file}.zip or {file}.ZIP.\n",
+  "cmd": "unzip nope.zip",
+  "raw_stderr": "unzip:  cannot find or open nope.zip, nope.zip.zip or nope.zip.ZIP.\n"
+ },
+ "unzip.not_zip|any": {
+  "exit": 9,
+  "stdout": "Archive:  {file}\n",
+  "stderr": "  End-of-central-directory signature not found.  Either this file is not\n  a zipfile, or it constitutes one disk of a multi-part archive.  In the\n  latter case the central directory and zipfile comment will be found on\n  the last disk(s) of this archive.\nunzip:  cannot find zipfile directory in one of {file} or\n        {file}.zip, and cannot find {file}.ZIP, period.\n",
+  "cmd": "unzip bad.zip",
+  "raw_stderr": "  End-of-central-directory signature not found.  Either this file is not\n  a zipfile, or it constitutes one disk of a multi-part archive.  In the\n  latter case the central directory and zipfile comment will be found on\n  the last disk(s) of this archive.\nunzip:  cannot find zipfile directory in one of bad.zip or\n        bad.zip.zip, and cannot find bad.zip.ZIP, period.\n"
+ },
+ "zip.no_file|any": {
+  "exit": 12,
+  "stdout": "\tzip warning: name not matched: {path}\n\nzip error: Nothing to do! (try: zip -r {out} . -i {path})\n",
+  "stderr": "",
+  "cmd": "zip -r out.zip nope",
+  "raw_stderr": ""
+ },
+ "wget.dns|any": {
+  "exit": 4,
+  "stdout": "",
+  "stderr": "--{ts}--  {url}\nResolving {host} ({host})... failed: Temporary failure in name resolution.\nwget: unable to resolve host address \u2018{host}\u2019\n",
+  "cmd": "wget http://example.com/file.tar.gz",
+  "raw_stderr": "--2026-10-12 04:32:31--  http://example.com/file.tar.gz\nResolving example.com (example.com)... failed: Temporary failure in name resolution.\nwget: unable to resolve host address \u2018example.com\u2019\n"
+ },
+ "curl.dns|any": {
+  "exit": 6,
+  "stdout": "",
+  "stderr": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: {host}\n",
+  "cmd": "curl -O http://example.com/file.tar.gz",
+  "raw_stderr": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: example.com\n"
+ },
+ "python.no_file|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "{py}: can't open file '{path}': [Errno 2] No such file or directory\n",
+  "cmd": "python3 nope.py",
+  "raw_stderr": "python3: can't open file '/home/dev/nope.py': [Errno 2] No such file or directory\n"
+ },
+ "python.no_module|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"{file}\", line {lineno}, in <module>\n    {src}\nModuleNotFoundError: No module named '{module}'\n",
+  "cmd": "python3 app.py",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"/home/dev/app.py\", line 3, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\n"
+ },
+ "python.no_module_m|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "/usr/bin/python3: No module named {module}\n",
+  "cmd": "python3 -m nomodx",
+  "raw_stderr": "/usr/bin/python3: No module named nomodx\n"
+ },
+ "python.port_in_use|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/usr/lib/python3.12/http/server.py\", line 1314, in <module>\n    test(\n  File \"/usr/lib/python3.12/http/server.py\", line 1261, in test\n    with ServerClass(addr, HandlerClass) as httpd:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socketserver.py\", line 457, in __init__\n    self.server_bind()\n  File \"/usr/lib/python3.12/http/server.py\", line 1308, in server_bind\n    return super().server_bind()\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/server.py\", line 136, in server_bind\n    socketserver.TCPServer.server_bind(self)\n  File \"/usr/lib/python3.12/socketserver.py\", line 473, in server_bind\n    self.socket.bind(self.server_address)\nOSError: [Errno 98] Address already in use\n",
+  "cmd": "python3 -m http.server 8000",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/usr/lib/python3.12/http/server.py\", line 1314, in <module>\n    test(\n  File \"/usr/lib/python3.12/http/server.py\", line 1261, in test\n    with ServerClass(addr, HandlerClass) as httpd:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/socketserver.py\", line 457, in __init__\n    self.server_bind()\n  File \"/usr/lib/python3.12/http/server.py\", line 1308, in server_bind\n    return super().server_bind()\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/http/server.py\", line 136, in server_bind\n    socketserver.TCPServer.server_bind(self)\n  File \"/usr/lib/python3.12/socketserver.py\", line 473, in server_bind\n    self.socket.bind(self.server_address)\nOSError: [Errno 98] Address already in use\n"
+ },
+ "pip.external|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: externally-managed-environment\n\n\u00d7 This environment is externally managed\n\u2570\u2500> To install Python packages system-wide, try apt install\n    python3-xyz, where xyz is the package you are trying to\n    install.\n    \n    If you wish to install a non-Debian-packaged Python package,\n    create a virtual environment using python3 -m venv path/to/venv.\n    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make\n    sure you have python3-full installed.\n    \n    If you wish to install a non-Debian packaged Python application,\n    it may be easiest to use pipx install xyz, which will manage a\n    virtual environment for you. Make sure you have pipx installed.\n    \n    See /usr/share/doc/python3.12/README.venv for more information.\n\nnote: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.\nhint: See PEP 668 for the detailed specification.\n",
+  "cmd": "pip install flask",
+  "raw_stderr": "error: externally-managed-environment\n\n\u00d7 This environment is externally managed\n\u2570\u2500> To install Python packages system-wide, try apt install\n    python3-xyz, where xyz is the package you are trying to\n    install.\n    \n    If you wish to install a non-Debian-packaged Python package,\n    create a virtual environment using python3 -m venv path/to/venv.\n    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make\n    sure you have python3-full installed.\n    \n    If you wish to install a non-Debian packaged Python application,\n    it may be easiest to use pipx install xyz, which will manage a\n    virtual environment for you. Make sure you have pipx installed.\n    \n    See /usr/share/doc/python3.12/README.venv for more information.\n\nnote: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.\nhint: See PEP 668 for the detailed specification.\n"
+ },
+ "pip.no_dist|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: Could not find a version that satisfies the requirement {pkg} (from versions: none)\nERROR: No matching distribution found for {pkg}\n",
+  "cmd": "pip install nonexistentpkg",
+  "raw_stderr": "ERROR: Could not find a version that satisfies the requirement nonexistentpkg (from versions: none)\nERROR: No matching distribution found for nonexistentpkg\n"
+ },
+ "pip.no_req|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "ERROR: Could not open requirements file: [Errno 2] No such file or directory: '{path}'\n",
+  "cmd": "pip install -r requirements.txt",
+  "raw_stderr": "ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'\n"
+ },
+ "npm.missing_script|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "npm ERR! Missing script: \"{script}\"\nnpm ERR! \nnpm ERR! To see a list of scripts, run:\nnpm ERR!   npm run\n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     {home}/.npm/_logs/{ts}-debug-0.log\n",
+  "cmd": "npm run nope",
+  "raw_stderr": "npm ERR! Missing script: \"nope\"\nnpm ERR! \nnpm ERR! To see a list of scripts, run:\nnpm ERR!   npm run\n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/dev/.npm/_logs/2026-10-12T04_32_32_065Z-debug-0.log\n"
+ },
+ "npm.no_package_json|any": {
+  "exit": 254,
+  "stdout": "",
+  "stderr": "npm ERR! code ENOENT\nnpm ERR! syscall open\nnpm ERR! path {cwd}/package.json\nnpm ERR! errno -2\nnpm ERR! enoent ENOENT: no such file or directory, open '{cwd}/package.json'\nnpm ERR! enoent This is related to npm not being able to find a file.\nnpm ERR! enoent \n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     {home}/.npm/_logs/{ts}-debug-0.log\n",
+  "cmd": "npm install",
+  "raw_stderr": "npm ERR! code ENOENT\nnpm ERR! syscall open\nnpm ERR! path /home/dev/e/package.json\nnpm ERR! errno -2\nnpm ERR! enoent ENOENT: no such file or directory, open '/home/dev/e/package.json'\nnpm ERR! enoent This is related to npm not being able to find a file.\nnpm ERR! enoent \n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/dev/.npm/_logs/2026-10-12T04_32_31_892Z-debug-0.log\n"
+ },
+ "npm.run_no_package_json|any": {
+  "exit": 254,
+  "stdout": "",
+  "stderr": "npm ERR! code ENOENT\nnpm ERR! syscall open\nnpm ERR! path {cwd}/package.json\nnpm ERR! errno -2\nnpm ERR! enoent ENOENT: no such file or directory, open '{cwd}/package.json'\nnpm ERR! enoent This is related to npm not being able to find a file.\nnpm ERR! enoent \n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     {home}/.npm/_logs/{ts}-debug-0.log\n",
+  "cmd": "npm run build",
+  "raw_stderr": "npm ERR! code ENOENT\nnpm ERR! syscall open\nnpm ERR! path /home/dev/e/package.json\nnpm ERR! errno -2\nnpm ERR! enoent ENOENT: no such file or directory, open '/home/dev/e/package.json'\nnpm ERR! enoent This is related to npm not being able to find a file.\nnpm ERR! enoent \n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/dev/.npm/_logs/2026-10-12T04_32_32_512Z-debug-0.log\n"
+ },
+ "node.no_module|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "node:internal/modules/cjs/loader:1137\n  throw err;\n  ^\n\nError: Cannot find module '{path}'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1134:15)\n    at Module._load (node:internal/modules/cjs/loader:975:27)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:128:12)\n    at node:internal/main/run_main_module:28:49 {{\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}}\n\nNode.js v18.19.1\n",
+  "cmd": "node nope.js",
+  "raw_stderr": "node:internal/modules/cjs/loader:1137\n  throw err;\n  ^\n\nError: Cannot find module '/home/dev/nope.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1134:15)\n    at Module._load (node:internal/modules/cjs/loader:975:27)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:128:12)\n    at node:internal/main/run_main_module:28:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v18.19.1\n"
+ },
+ "cargo.no_manifest|any": {
+  "exit": 101,
+  "stdout": "",
+  "stderr": "error: could not find `Cargo.toml` in `{cwd}` or any parent directory\n",
+  "cmd": "cargo build",
+  "raw_stderr": "error: could not find `Cargo.toml` in `/home/dev` or any parent directory\n"
+ },
+ "cargo.exists|any": {
+  "exit": 101,
+  "stdout": "",
+  "stderr": "error: destination `{path}` already exists\n\nUse `cargo init` to initialize the directory\n",
+  "cmd": "cargo new proj",
+  "raw_stderr": "error: destination `/home/dev/proj` already exists\n\nUse `cargo init` to initialize the directory\n"
+ },
+ "make.no_makefile|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "make: *** No targets specified and no makefile found.  Stop.\n",
+  "cmd": "make",
+  "raw_stderr": "make: *** No targets specified and no makefile found.  Stop.\n"
+ },
+ "make.no_rule|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "make: *** No rule to make target '{target}'.  Stop.\n",
+  "cmd": "make nope",
+  "raw_stderr": "make: *** No rule to make target 'nope'.  Stop.\n"
+ },
+ "make.no_rule_needed|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "make: *** No rule to make target '{target}', needed by '{parent}'.  Stop.\n",
+  "cmd": "make",
+  "raw_stderr": "make: *** No rule to make target 'main.c', needed by 'main'.  Stop.\n"
+ },
+ "cmake.no_source|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "CMake Error: The source directory \"{src}\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n",
+  "cmd": "cmake -S . -B build",
+  "raw_stderr": "CMake Error: The source directory \"/home/dev\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n"
+ },
+ "cmake.no_source_dot|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "CMake Warning:\n  Ignoring extra path from command line:\n\n   \".\"\n\n\nCMake Error: The source directory \"{src}\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n",
+  "cmd": "cmake .",
+  "raw_stderr": "CMake Warning:\n  Ignoring extra path from command line:\n\n   \".\"\n\n\nCMake Error: The source directory \"/home/dev\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n"
+ },
+ "cmake.no_source_up|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "CMake Warning:\n  Ignoring extra path from command line:\n\n   \"..\"\n\n\nCMake Error: The source directory \"{src}\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n",
+  "cmd": "cmake ..",
+  "raw_stderr": "CMake Warning:\n  Ignoring extra path from command line:\n\n   \"..\"\n\n\nCMake Error: The source directory \"/home/dev\" does not appear to contain CMakeLists.txt.\nSpecify --help for usage, or press the help button on the CMake GUI.\n"
+ },
+ "cmake.build_nodir|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Error: {dir} is not a directory\n",
+  "cmd": "cmake --build nodir",
+  "raw_stderr": "Error: /home/dev/nodir is not a directory\n"
+ },
+ "cmake.build_nocache|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Error: could not load cache\n",
+  "cmd": "cmake --build b",
+  "raw_stderr": "Error: could not load cache\n"
+ },
+ "gcc.no_file|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cc1: fatal error: {file}: No such file or directory\ncompilation terminated.\n",
+  "cmd": "gcc nope.c -o out",
+  "raw_stderr": "cc1: fatal error: nope.c: No such file or directory\ncompilation terminated.\n"
+ },
+ "gcc.no_input|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "gcc: fatal error: no input files\ncompilation terminated.\n",
+  "cmd": "gcc",
+  "raw_stderr": "gcc: fatal error: no input files\ncompilation terminated.\n"
+ },
+ "git.not_repo|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+  "cmd": "git status",
+  "raw_stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+ },
+ "git.clone.exists|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: destination path '{dir}' already exists and is not an empty directory.\n",
+  "cmd": "git clone https://github.com/u/rr",
+  "raw_stderr": "fatal: destination path 'rr' already exists and is not an empty directory.\n"
+ },
+ "git.add.nomatch|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: pathspec '{path}' did not match any files\n",
+  "cmd": "git add nope.txt",
+  "raw_stderr": "fatal: pathspec 'nope.txt' did not match any files\n"
+ },
+ "git.checkout.nomatch|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: pathspec '{name}' did not match any file(s) known to git\n",
+  "cmd": "git checkout nope",
+  "raw_stderr": "error: pathspec 'nope' did not match any file(s) known to git\n"
+ },
+ "git.checkout.dirty|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: Your local changes to the following files would be overwritten by checkout:\n\t{files}\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+  "cmd": "git checkout feat",
+  "raw_stderr": "error: Your local changes to the following files would be overwritten by checkout:\n\tREADME.md\nPlease commit your changes or stash them before you switch branches.\nAborting\n"
+ },
+ "git.switch.invalid|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: invalid reference: {name}\n",
+  "cmd": "git switch nope",
+  "raw_stderr": "fatal: invalid reference: nope\n"
+ },
+ "git.branch.exists|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: a branch named '{name}' already exists\n",
+  "cmd": "git checkout -b main",
+  "raw_stderr": "fatal: a branch named 'main' already exists\n"
+ },
+ "git.branch.notfound|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: branch '{name}' not found\n",
+  "cmd": "git branch -d nope",
+  "raw_stderr": "error: branch 'nope' not found\n"
+ },
+ "git.branch.delete_current|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: cannot delete branch '{name}' used by worktree at '{path}'\n",
+  "cmd": "git branch -d main",
+  "raw_stderr": "error: cannot delete branch 'main' used by worktree at '/home/dev/r'\n"
+ },
+ "git.branch.nocommit|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: not a valid object name: '{head}'\n",
+  "cmd": "git branch newb",
+  "raw_stderr": "fatal: not a valid object name: 'main'\n"
+ },
+ "git.branch.badupstream|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: the requested upstream branch '{name}' does not exist\nhint: \nhint: If you are planning on basing your work on an upstream\nhint: branch that already exists at the remote, you may need to\nhint: run \"git fetch\" to retrieve it.\nhint: \nhint: If you are planning to push out a new local branch that\nhint: will track its remote counterpart, you may want to use\nhint: \"git push -u\" to set the upstream config as you push.\nhint: Disable this message with \"git config advice.setUpstreamFailure false\"\n",
+  "cmd": "git branch --set-upstream-to=origin/nope",
+  "raw_stderr": "fatal: the requested upstream branch 'origin/nope' does not exist\nhint: \nhint: If you are planning on basing your work on an upstream\nhint: branch that already exists at the remote, you may need to\nhint: run \"git fetch\" to retrieve it.\nhint: \nhint: If you are planning to push out a new local branch that\nhint: will track its remote counterpart, you may want to use\nhint: \"git push -u\" to set the upstream config as you push.\nhint: Disable this message with \"git config advice.setUpstreamFailure false\"\n"
+ },
+ "git.remote.exists|any": {
+  "exit": 3,
+  "stdout": "",
+  "stderr": "error: remote {name} already exists.\n",
+  "cmd": "git remote add origin https://github.com/u/other",
+  "raw_stderr": "error: remote origin already exists.\n"
+ },
+ "git.remote.nosuch|any": {
+  "exit": 2,
+  "stdout": "",
+  "stderr": "error: No such remote: '{name}'\n",
+  "cmd": "git remote remove nope",
+  "raw_stderr": "error: No such remote: 'nope'\n"
+ },
+ "git.remote.missing|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: '{remote}' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n",
+  "cmd": "git push nope main",
+  "raw_stderr": "fatal: 'nope' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n"
+ },
+ "git.fetch.noremote|any": {
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "cmd": "git fetch",
+  "raw_stderr": ""
+ },
+ "git.push.no_remote|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n\n",
+  "cmd": "git push",
+  "raw_stderr": "fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n\n"
+ },
+ "git.push.no_upstream|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: The current branch {branch} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin {branch}\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n\n",
+  "cmd": "git push",
+  "raw_stderr": "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n\n"
+ },
+ "git.push.nosrc|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: src refspec {branch} does not match any\nerror: failed to push some refs to '{url}'\n",
+  "cmd": "git push origin main",
+  "raw_stderr": "error: src refspec main does not match any\nerror: failed to push some refs to '/srv/git/u/r4.git'\n"
+ },
+ "git.push.rejected|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "To /srv/git/u/r5\n ! [rejected]        {branch} -> {branch} (fetch first)\nerror: failed to push some refs to '/srv/git/u/r5'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+  "cmd": "git push",
+  "raw_stderr": "To /srv/git/u/r5\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/srv/git/u/r5'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n"
+ },
+ "git.pull.no_tracking|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=origin/<branch> {branch}\n\n",
+  "cmd": "git pull",
+  "raw_stderr": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=origin/<branch> feature\n\n"
+ },
+ "git.pull.no_remote|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=<remote>/<branch> {branch}\n\n",
+  "cmd": "git pull",
+  "raw_stderr": "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.\nSee git-pull(1) for details.\n\n    git pull <remote> <branch>\n\nIf you wish to set tracking information for this branch you can do so with:\n\n    git branch --set-upstream-to=<remote>/<branch> main\n\n"
+ },
+ "git.pull.noref|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "fatal: couldn't find remote ref {branch}\n",
+  "cmd": "git pull origin nope",
+  "raw_stderr": "fatal: couldn't find remote ref nope\n"
+ },
+ "git.merge.unknown|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "merge: {name} - not something we can merge\n",
+  "cmd": "git merge nope",
+  "raw_stderr": "merge: nope - not something we can merge\n"
+ },
+ "git.merge.noabort|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: There is no merge to abort (MERGE_HEAD missing).\n",
+  "cmd": "git merge --abort",
+  "raw_stderr": "fatal: There is no merge to abort (MERGE_HEAD missing).\n"
+ },
+ "git.merge.conflict|any": {
+  "exit": 1,
+  "stdout": "Auto-merging {file}\nCONFLICT (content): Merge conflict in {file}\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+  "stderr": "",
+  "cmd": "git merge feat",
+  "raw_stderr": ""
+ },
+ "git.commit.unmerged|any": {
+  "exit": 128,
+  "stdout": "{files}\n",
+  "stderr": "error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n",
+  "cmd": "git commit -m x",
+  "raw_stderr": "error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n"
+ },
+ "git.stash.empty|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "No stash entries found.\n",
+  "cmd": "git stash pop",
+  "raw_stderr": "No stash entries found.\n"
+ },
+ "git.log.nocommits|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: your current branch '{branch}' does not have any commits yet\n",
+  "cmd": "git log",
+  "raw_stderr": "fatal: your current branch 'main' does not have any commits yet\n"
+ },
+ "git.rm.nomatch|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: pathspec '{path}' did not match any files\n",
+  "cmd": "git rm nope.txt",
+  "raw_stderr": "fatal: pathspec 'nope.txt' did not match any files\n"
+ },
+ "git.mv.untracked|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: not under version control, source={path}, destination={dest}\n",
+  "cmd": "git mv newfile moved",
+  "raw_stderr": "fatal: not under version control, source=newfile, destination=moved\n"
+ },
+ "git.tag.notfound|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: tag '{name}' not found.\n",
+  "cmd": "git tag -d nope",
+  "raw_stderr": "error: tag 'nope' not found.\n"
+ },
+ "git.tag.exists|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: tag '{name}' already exists\n",
+  "cmd": "git tag v1",
+  "raw_stderr": "fatal: tag 'v1' already exists\n"
+ },
+ "git.reset.badrev|any": {
+  "exit": 128,
+  "stdout": "",
+  "stderr": "fatal: ambiguous argument '{name}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n",
+  "cmd": "git reset --hard HEAD~5",
+  "raw_stderr": "fatal: ambiguous argument 'HEAD~5': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+ },
+ "git.typo.stauts|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n",
+  "cmd": "git stauts",
+  "raw_stderr": "git: 'stauts' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n"
+ },
+ "git.typo.staus|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n",
+  "cmd": "git staus",
+  "raw_stderr": "git: 'staus' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n"
+ },
+ "git.typo.statu|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tstatus\n\tstage\n\tstash\n",
+  "cmd": "git statu",
+  "raw_stderr": "git: 'statu' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tstatus\n\tstage\n\tstash\n"
+ },
+ "git.typo.stats|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n",
+  "cmd": "git stats",
+  "raw_stderr": "git: 'stats' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstatus\n"
+ },
+ "git.typo.comit|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n",
+  "cmd": "git comit",
+  "raw_stderr": "git: 'comit' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n"
+ },
+ "git.typo.commmit|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n",
+  "cmd": "git commmit",
+  "raw_stderr": "git: 'commmit' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n"
+ },
+ "git.typo.comitt|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n",
+  "cmd": "git comitt",
+  "raw_stderr": "git: 'comitt' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n"
+ },
+ "git.typo.psuh|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n",
+  "cmd": "git psuh",
+  "raw_stderr": "git: 'psuh' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n"
+ },
+ "git.typo.puhs|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n",
+  "cmd": "git puhs",
+  "raw_stderr": "git: 'puhs' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n"
+ },
+ "git.typo.pul|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tpull\n\tpush\n",
+  "cmd": "git pul",
+  "raw_stderr": "git: 'pul' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tpull\n\tpush\n"
+ },
+ "git.typo.pll|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpull\n",
+  "cmd": "git pll",
+  "raw_stderr": "git: 'pll' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpull\n"
+ },
+ "git.typo.chekout|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n",
+  "cmd": "git chekout",
+  "raw_stderr": "git: 'chekout' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n"
+ },
+ "git.typo.checkou|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n",
+  "cmd": "git checkou",
+  "raw_stderr": "git: 'checkou' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n"
+ },
+ "git.typo.chckout|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n",
+  "cmd": "git chckout",
+  "raw_stderr": "git: 'chckout' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n"
+ },
+ "git.typo.brach|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n",
+  "cmd": "git brach",
+  "raw_stderr": "git: 'brach' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n"
+ },
+ "git.typo.brnach|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n",
+  "cmd": "git brnach",
+  "raw_stderr": "git: 'brnach' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n"
+ },
+ "git.typo.banch|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n",
+  "cmd": "git banch",
+  "raw_stderr": "git: 'banch' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tbranch\n"
+ },
+ "git.typo.fecth|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tfetch\n",
+  "cmd": "git fecth",
+  "raw_stderr": "git: 'fecth' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tfetch\n"
+ },
+ "git.typo.fetc|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tfetch\n\tbisect\n",
+  "cmd": "git fetc",
+  "raw_stderr": "git: 'fetc' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tfetch\n\tbisect\n"
+ },
+ "git.typo.mege|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tmerge\n",
+  "cmd": "git mege",
+  "raw_stderr": "git: 'mege' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tmerge\n"
+ },
+ "git.typo.merg|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tmerge\n\tgrep\n\tmktree\n",
+  "cmd": "git merg",
+  "raw_stderr": "git: 'merg' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tmerge\n\tgrep\n\tmktree\n"
+ },
+ "git.typo.lgo|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tlog\n",
+  "cmd": "git lgo",
+  "raw_stderr": "git: 'lgo' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tlog\n"
+ },
+ "git.typo.dif|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tdiff\n\tconfig\n\tdifftool\n\tinit\n",
+  "cmd": "git dif",
+  "raw_stderr": "git: 'dif' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tdiff\n\tconfig\n\tdifftool\n\tinit\n"
+ },
+ "git.typo.ad|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tadd\n\tam\n",
+  "cmd": "git ad",
+  "raw_stderr": "git: 'ad' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tadd\n\tam\n"
+ },
+ "git.typo.stsh|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstash\n",
+  "cmd": "git stsh",
+  "raw_stderr": "git: 'stsh' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tstash\n"
+ },
+ "git.typo.remot|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tremote\n",
+  "cmd": "git remot",
+  "raw_stderr": "git: 'remot' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tremote\n"
+ },
+ "git.typo.clon|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tclone\n\tcolumn\n",
+  "cmd": "git clon",
+  "raw_stderr": "git: 'clon' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\tclone\n\tcolumn\n"
+ },
+ "git.typo.cloen|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tclone\n",
+  "cmd": "git cloen",
+  "raw_stderr": "git: 'cloen' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tclone\n"
+ },
+ "git.typo.rset|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\treset\n",
+  "cmd": "git rset",
+  "raw_stderr": "git: 'rset' is not a git command. See 'git --help'.\n\nThe most similar command is\n\treset\n"
+ },
+ "git.typo.restor|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\trestore\n\tremote\n",
+  "cmd": "git restor",
+  "raw_stderr": "git: 'restor' is not a git command. See 'git --help'.\n\nThe most similar commands are\n\trestore\n\tremote\n"
+ },
+ "git.typo.swich|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tswitch\n",
+  "cmd": "git swich",
+  "raw_stderr": "git: 'swich' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tswitch\n"
+ },
+ "git.typo.switc|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n",
+  "cmd": "git switc",
+  "raw_stderr": "git: 'switc' is not a git command. See 'git --help'.\n"
+ },
+ "git.typo.tga|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\ttag\n",
+  "cmd": "git tga",
+  "raw_stderr": "git: 'tga' is not a git command. See 'git --help'.\n\nThe most similar command is\n\ttag\n"
+ },
+ "git.typo.pushh|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n",
+  "cmd": "git pushh",
+  "raw_stderr": "git: 'pushh' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tpush\n"
+ },
+ "apt.install_denied|any": {
+  "exit": 100,
+  "stdout": "",
+  "stderr": "E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n",
+  "cmd": "apt install tree",
+  "raw_stderr": "\nWARNING: apt does not have a stable CLI interface. Use with caution in scripts.\n\nE: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n"
+ },
+ "apt.update_denied|any": {
+  "exit": 100,
+  "stdout": "Reading package lists...\n",
+  "stderr": "E: List directory /var/lib/apt/lists/partial is missing. - Acquire (13: Permission denied)\n",
+  "cmd": "apt update",
+  "raw_stderr": "\nWARNING: apt does not have a stable CLI interface. Use with caution in scripts.\n\nE: List directory /var/lib/apt/lists/partial is missing. - Acquire (13: Permission denied)\n"
+ },
+ "git.typo.checkot|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n",
+  "cmd": "git checkot",
+  "raw_stderr": "git: 'checkot' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcheckout\n"
+ },
+ "git.typo.cmmit|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n",
+  "cmd": "git cmmit",
+  "raw_stderr": "git: 'cmmit' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tcommit\n"
+ },
+ "git.typo.siwtch|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "git: '{cmd}' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tswitch\n",
+  "cmd": "git siwtch",
+  "raw_stderr": "git: 'siwtch' is not a git command. See 'git --help'.\n\nThe most similar command is\n\tswitch\n"
+ },
+ "git.rm.modified|any": {
+  "exit": 1,
+  "stdout": "",
+  "stderr": "error: the following file has local modifications:\n    {path}\n(use --cached to keep the file, or -f to force removal)\n",
+  "cmd": "git rm README.md",
+  "raw_stderr": "error: the following file has local modifications:\n    README.md\n(use --cached to keep the file, or -f to force removal)\n"
+ }
+}

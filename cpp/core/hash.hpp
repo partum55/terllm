@@ -14,7 +14,7 @@ inline std::string hex(const uint8_t* d, size_t n) {
     return out;
 }
 
-inline std::string sha1_hex(const std::string& msg) {
+inline std::array<uint8_t, 20> sha1_digest(const std::string& msg) {
     uint32_t h[5] = {0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0};
     std::string m = msg;
     uint64_t bits = (uint64_t)msg.size() * 8;
@@ -38,10 +38,12 @@ inline std::string sha1_hex(const std::string& msg) {
         }
         h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e;
     }
-    uint8_t out[20];
+    std::array<uint8_t, 20> out{};
     for (int i = 0; i < 5; i++) for (int j = 0; j < 4; j++) out[4 * i + j] = h[i] >> (24 - 8 * j);
-    return hex(out, 20);
+    return out;
 }
+
+inline std::string sha1_hex(const std::string& msg) { return hex(sha1_digest(msg).data(), 20); }
 
 
 inline std::array<uint8_t, 64> sha512(const std::string& msg) {
