@@ -446,3 +446,7 @@ zip
 zipinfo
 zsh
 zstd
+claude
+hf
+podman
+codex

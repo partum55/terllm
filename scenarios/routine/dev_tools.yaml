@@ -1,0 +1,72 @@
+# Tools that a real shell log showed and the first corpus never saw (claude, gh, uv, hf, podman, code, ssh -t, .deb installs) and home-directory navigation where
+# several names share a prefix (Pictures / Projects / Public): the model has to pick by what the history says. The tools are opaque in the simulator: they
+# succeed and change nothing, so only commands that do not depend on their side effects are scripted.
+- id: routine.uv_project
+  class: routine
+  vars: {p: {gen: project}, k: {gen: pip}}
+  setup: ["mkdir {p}"]
+  steps: [{cmd: "cd {p}", target: true}, {cmd: "uv init", target: true}, {cmd: "uv add {k}", target: true}, {cmd: "uv run main.py", target: true}]
+  variants:
+    sync: {steps: [{cmd: "cd {p}", target: true}, {cmd: "uv sync", target: true}, {cmd: "uv run pytest", target: true}]}
+    venv: {steps: [{cmd: "cd {p}", target: true}, {cmd: "uv venv", target: true}, {cmd: "uv pip install {k}", target: true}]}
+    tool: {steps: [{cmd: "uv tool install ruff", target: true}, {cmd: "uv run ruff check .", target: true}]}
+    add_run: {steps: [{cmd: "uv add {k}", target: true}, {cmd: "uv run python -c \"import {k}\"", target: true}]}
+- id: routine.gh
+  class: routine
+  vars: {u: {gen: user}, p: {gen: project}, b: {gen: branch}, m: {gen: msg}}
+  setup: ["mkdir {p}"]
+  steps: [{cmd: "gh auth status", target: true}, {cmd: "gh repo clone {u}/{p} {p}-copy", target: true}]
+  variants:
+    pr: {steps: [{cmd: "cd {p}", target: true}, {cmd: "gh pr create --fill", target: true}, {cmd: "gh pr view --web", target: true}]}
+    prlist: {steps: [{cmd: "gh pr list", target: true}, {cmd: "gh pr checkout {b}", target: true}, {cmd: "gh pr status", target: true}]}
+    issue: {steps: [{cmd: "gh issue list", target: true}, {cmd: "gh issue create --title \"{m}\"", target: true}]}
+    runs: {steps: [{cmd: "gh run list", target: true}, {cmd: "gh run watch", target: true}]}
+    login: {steps: [{cmd: "gh auth login", target: true}, {cmd: "gh auth status", target: true}]}
+    release: {steps: [{cmd: "gh release list", target: true}, {cmd: "gh release create v1.0.0 --generate-notes", target: true}]}
+- id: routine.claude
+  class: routine
+  vars: {p: {gen: project}, q: {gen: project}, m: {gen: msg}}
+  setup: ["mkdir {p}", "mkdir {q}"]
+  steps: [{cmd: "cd {p}", target: true}, {cmd: "claude", target: true}]
+  variants:
+    cont: {steps: [{cmd: "cd {q}", target: true}, {cmd: "claude -c", target: true}]}
+    resume: {steps: [{cmd: "cd {p}", target: true}, {cmd: "claude --resume", target: true}]}
+    prompt: {steps: [{cmd: "cd {p}", target: true}, {cmd: "claude \"{m}\"", target: true}]}
+    two: {steps: [{cmd: "cd {p}", target: true}, {cmd: "claude", target: true}, {cmd: "cd ../{q}", target: true}, {cmd: "claude", target: true}]}
+    plain: {steps: [{cmd: "claude", target: true}, {cmd: "claude -c", target: true}]}
+- id: routine.hf
+  class: routine
+  vars: {u: {gen: user}, p: {gen: project}}
+  steps: [{cmd: "hf auth login", target: true}, {cmd: "hf download {u}/{p}", target: true}]
+  variants:
+    whoami: {steps: [{cmd: "hf auth whoami", target: true}, {cmd: "hf repo create {p}", target: true}]}
+    upload: {setup: ["mkdir {p}"], steps: [{cmd: "hf upload {u}/{p} {p}", target: true}]}
+    cache: {steps: [{cmd: "hf cache scan", target: true}, {cmd: "hf download {u}/{p} --local-dir models", target: true}]}
+- id: routine.podman_code
+  class: routine
+  vars: {n: {gen: word}, f: {gen: file_py}, p: {gen: project}}
+  setup: ["mkdir {p}", "touch {f}"]
+  steps: [{cmd: "podman ps", target: true}, {cmd: "podman logs {n}", target: true}]
+  variants:
+    run: {steps: [{cmd: "podman run -d --name {n} {p}", target: true}, {cmd: "podman ps -a", target: true}]}
+    code_dot: {steps: [{cmd: "cd {p}", target: true}, {cmd: "code .", target: true}]}
+    code_file: {steps: [{cmd: "code {f}", target: true}, {cmd: "code -r {f}", target: true}]}
+- id: routine.ssh_remote
+  class: routine
+  vars: {u: {gen: user}, h: {gen: word}, f: {gen: file_txt}, p: {gen: project}}
+  setup: ["touch {f}"]
+  steps: [{cmd: "ssh {u}@{h}", target: true}, {cmd: "scp {f} {u}@{h}:~/", target: true}]
+  variants:
+    tty: {steps: [{cmd: "ssh -t {h} 'cd /srv/{p} && ls'", target: true}, {cmd: "ssh -t {h} 'sudo -iu {u} podman ps'", target: true}]}
+    keycopy: {steps: [{cmd: "ssh-keygen -t ed25519", target: true}, {cmd: "ssh-copy-id {u}@{h}", target: true}]}
+    config: {steps: [{cmd: "ssh {h}", target: true}, {cmd: "scp -r {p} {h}:~/", target: true}]}
+- id: paths.home_dirs
+  class: paths
+  vars: {p: {gen: project}, q: {gen: project}, f: {gen: file_md}}
+  setup: ["mkdir -p Pictures Public Downloads Documents Projects/{p}/src Projects/{q}", "touch Downloads/{f}"]
+  steps: [{cmd: "cd Projects", target: true}, {cmd: "cd {p}", target: true}, {cmd: "ls", target: true}]
+  variants:
+    direct: {steps: [{cmd: "cd Projects/{p}/src", target: true}, {cmd: "cd ../..", target: true}, {cmd: "cd {q}", target: true}]}
+    downloads: {steps: [{cmd: "cd Downloads", target: true}, {cmd: "ls", target: true}, {cmd: "cd ..", target: true}, {cmd: "cd Pictures", target: true}]}
+    again: {steps: [{cmd: "cd Projects/{p}", target: true}, {cmd: "cd ..", target: true}, {cmd: "cd {q}", target: true}, {cmd: "cd ..", target: true}, {cmd: "cd {p}", target: true}]}
+    back_home: {steps: [{cmd: "cd Projects/{q}", target: true}, {cmd: "cd ../..", target: true}, {cmd: "cd Projects/{p}", target: true}]}

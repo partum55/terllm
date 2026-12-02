@@ -1,6 +1,6 @@
 """Fine-tune SmolLM2-135M on the terllm corpus (Colab / any CUDA box). Needs: pip install torch transformers tokenizers zstandard numpy
 
-  terllm-data export ...  ->  data/train/vN (jsonl.zst); copy it to DATA/train/vN (DATA defaults to Google Drive /content/drive/MyDrive/terllm)
+  terllm-data export ...  ->  data/train/vN (jsonl.zst); copy it to DATA/train/vN (DATA = --data, default /content/terllm; tools/colab_train.sh does the whole round trip from a terminal)
   python train/train.py prep --version 7                          # tokenize -> DATA/prep/v7
   python train/train.py fit  --version 7 --run v7 --max-steps 60  # smoke test, then without --max-steps
   python train/train.py fit  --version 7 --run v3 --init v2 --lr 1e-4 --warmup 100   # continue a trained run (DATA/out/v2) on a new corpus
@@ -11,10 +11,10 @@ Loss is on the completion only; the prompt is tokenized separately from the comp
 """
 import os
 
-DATA = os.environ.get("TERLLM_DATA", "/content/drive/MyDrive/terllm")
+DATA = os.environ.get("TERLLM_DATA", "/content/terllm")
 BASE = "HuggingFaceTB/SmolLM2-135M"
 SPECIAL = ["<|cwd|>", "<|ls|>", "<|git|>", "<|env|>", "<|hist|>", "<|out|>", "<|err|>", "<|nl|>", "<|cmd|>", "<|end|>", "<|cand|>", "<|fs|>"]  # keep in sync with cpp/core/render.cpp
-CLASSES = ["created_use", "chained", "error_fix", "state_action", "routine", "nav_noise", "t2c", "paths"]
+CLASSES = ["created_use", "chained", "error_fix", "state_action", "routine", "nav_noise", "t2c", "paths", "real"]
 
 
 def get_tokenizer():
@@ -146,6 +146,8 @@ def fit(version: int = 4, run: str = "v4", lr: float = 3e-4, batch: int = 1024, 
 
     torch.backends.cuda.matmul.allow_tf32 = True
     dev = "cuda"
+    amp = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16     # T4: no bf16 in hardware, fp16 + loss scaling
+    scaler = torch.amp.GradScaler("cuda", enabled=amp == torch.float16)
     d = f"{DATA}/prep/v{version}"
     tr, va = Data(d, "train"), Data(d, "val")
     htok = AutoTokenizer.from_pretrained(BASE)
@@ -175,7 +177,7 @@ def fit(version: int = 4, run: str = "v4", lr: float = 3e-4, batch: int = 1024, 
 
     def val_loss():
         model.eval(); s = n = 0
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.no_grad(), torch.autocast("cuda", dtype=amp):
             for i in range(0, len(veval), micro):
                 x, am, tm = va.batch(veval[i:i + micro], pad_id, dev)
                 l, k = completion_loss(model, x, am, tm); s += l.item(); n += k
@@ -191,9 +193,9 @@ def fit(version: int = 4, run: str = "v4", lr: float = 3e-4, batch: int = 1024, 
             ids = np.asarray(va.tokens[va.start[i]:va.start[i] + va.lens[i, 0]], dtype=np.int64)
             gold = np.asarray(va.tokens[va.start[i] + va.lens[i, 0]:va.start[i] + va.total[i]], dtype=np.int64)
             raw_prompts.append((ids, gold, int(va.cls[i])))
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            for b in range(0, len(raw_prompts), 128):
-                chunk = raw_prompts[b:b + 128]
+        with torch.no_grad(), torch.autocast("cuda", dtype=amp):
+            for b in range(0, len(raw_prompts), 32):
+                chunk = raw_prompts[b:b + 32]
                 T = max(len(p[0]) for p in chunk)
                 x = torch.full((len(chunk), T), pad_id, dtype=torch.long); am = torch.zeros((len(chunk), T), dtype=torch.long)
                 for r, (p, _, _) in enumerate(chunk):
@@ -223,12 +225,13 @@ def fit(version: int = 4, run: str = "v4", lr: float = 3e-4, batch: int = 1024, 
             loss_acc = 0.0
             for m in range(0, batch, micro):
                 x, am, tm = tr.batch(bidx[m:m + micro], pad_id, dev)
-                with torch.autocast("cuda", dtype=torch.bfloat16):
+                with torch.autocast("cuda", dtype=amp):
                     l, k = completion_loss(model, x, am, tm)
-                (l / tot_tokens).backward(); loss_acc += l.item()
+                scaler.scale(l / tot_tokens).backward(); loss_acc += l.item()
                 seen_tokens += int(am.sum())
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step(); opt.zero_grad(set_to_none=True); step += 1
+            scaler.step(opt); scaler.update(); opt.zero_grad(set_to_none=True); step += 1
             if step % 50 == 0 or step == 1:
                 el = time.time() - t0
                 rec = {"step": step, "loss": loss_acc / tot_tokens, "lr": sched(step), "tok_s": int(seen_tokens / el), "min": round(el / 60, 1)}
@@ -263,6 +266,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["prep", "fit"])
     ap.add_argument("--version", type=int, default=7)
+    ap.add_argument("--data", default=DATA)
+    ap.add_argument("--base", default=BASE, help="same tokenizer family (SmolLM2-*): the prepared corpus is reusable")
     ap.add_argument("--run", default="")
     ap.add_argument("--init", default="", help="continue from DATA/out/<init>")
     ap.add_argument("--lr", type=float, default=3e-4)
@@ -274,6 +279,7 @@ if __name__ == "__main__":
     ap.add_argument("--warmup", type=int, default=200)
     ap.add_argument("--subset", type=int, default=0)
     a = ap.parse_args()
+    DATA, BASE = a.data, a.base
     if a.cmd == "prep":
         prep(a.version)
     else:

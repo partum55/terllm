@@ -17,9 +17,9 @@ const std::set<std::string> PRESENT = {
     "deactivate", "clear", "history", "true", "false", "sleep", "which", "type", "tar", "unzip", "zip", "gzip", "gunzip", "wget", "curl", "git", "python", "python3", "pip", "pip3",
     "node", "npm", "npx", "make", "cmake", "gcc", "g++", "cc", "cargo", "bash", "sh", "zsh", "less", "more", "file", "stat", "date", "whoami", "id", "uname", "env", "printenv", "ps",
     "df", "du", "free", "uptime", "hostname", "sudo", "apt", "apt-get", "systemctl", "service", "docker", "kubectl", "ssh", "kill", "top", "tee", "sort", "uniq", "diff", "sed", "awk",
-    "xargs", "journalctl", "scp", "docker-compose", "exit", "fx_remote", "fx_archive", "fx_project", "fx_port", "fx_bare", "pnpm", "yarn"};
+    "xargs", "journalctl", "scp", "docker-compose", "claude", "gh", "uv", "hf", "podman", "code", "ssh-copy-id", "ssh-keygen", "exit", "fx_remote", "fx_archive", "fx_project", "fx_port", "fx_bare", "pnpm", "yarn"};
 const std::set<std::string> OPAQUE = {"docker-compose", "journalctl", "scp", "apt", "apt-get", "systemctl", "service", "docker", "kubectl", "ssh", "kill", "top", "ps", "df", "du",
-                                      "free", "uptime", "uname", "date", "hostname", "id", "history", "env", "printenv", "sleep"};
+                                      "free", "uptime", "uname", "date", "hostname", "id", "history", "env", "printenv", "sleep", "claude", "gh", "uv", "hf", "podman", "code", "ssh-copy-id", "ssh-keygen"};
 const std::set<std::string> VERSIONABLE = {"node", "make", "gcc", "g++", "cargo", "curl", "npm", "wget", "cmake", "tar", "ls", "cat", "grep", "find", "cp", "mv", "git"};
 const std::string TS = "2026-01-01T00_00_00_000Z";
 

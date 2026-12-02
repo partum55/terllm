@@ -9,6 +9,7 @@
 //
 // terllmd [--model FILE] [--threads 4] [--threshold 0.8] [--idle 15] [--no-fs]      the daemon
 // terllmd --relay SOCK                                                               stdin <-> socket (bash cannot open a unix socket)
+// terllmd --replay SHADOW.jsonl [--model FILE]                                       the logged events re-run with this model: fresh decode + probabilities of every history / fs candidate (tools/shadow_report.py reads it)
 // terllmd --bench FILE [--model FILE]                                                one JSON {"prompt":...} per line in, {"ms":..,"toks":[[piece,p],..]} out (parity and latency checks)
 #include <dirent.h>
 #include <fcntl.h>
@@ -209,13 +210,15 @@ struct Session {
     std::vector<std::string> bins;                  // PATH + venv/bin, sorted
     ordered_json events = ordered_json::array();
     bool accepted = false;
+    int cancelled = 0;                              // queries of this command whose decode was aborted by a newer keystroke
+    long ctx_ms = 0;                                // how long the last `c` message took to turn into a context (git_state + listing)
     std::mutex mu;
 
     void log(const std::string& last, int code) {   // shadow record: context, what the model said for every typed prefix, what was run
         steps.back().cmd = "";
         std::string ctx = context(steps, steps.size() - 1, false);
         if (has_secret(ctx) || has_secret(last)) return;
-        ordered_json rec = {{"t", (long)time(nullptr)}, {"ctx", ctx}, {"cmd", last}, {"exit", code}, {"events", events}, {"accepted", accepted}};
+        ordered_json rec = {{"t", (long)time(nullptr)}, {"ctx", ctx}, {"cmd", last}, {"exit", code}, {"events", events}, {"accepted", accepted}, {"cancelled", cancelled}, {"ctx_ms", ctx_ms}};
         std::error_code ec;
         fs::create_directories(fs::path(SHADOW).parent_path(), ec);
         std::ofstream f(SHADOW, std::ios::app);
@@ -223,7 +226,7 @@ struct Session {
         f << rec.dump(-1, ' ', false, ordered_json::error_handler_t::replace) << "\n";
     }
 
-    void update(int code, const std::string& cwd, const std::string& venv_, const std::string& last, std::optional<Git> git) {
+    void update(int code, const std::string& cwd, const std::string& venv_, const std::string& last, std::optional<Git> git, long ms = 0) {
         if (!last.empty()) {
             log(last, code);
             { std::lock_guard<std::mutex> l(HISTORY_MU); HISTORY.push_back(last); }
@@ -234,6 +237,8 @@ struct Session {
         { std::lock_guard<std::mutex> l(DIR_MU); DIR_CACHE.clear(); }
         events = ordered_json::array();
         accepted = false;
+        cancelled = 0;
+        ctx_ms = ms;
         venv = venv_;
         bins = BINS;
         if (!venv.empty()) {
@@ -312,16 +317,29 @@ void handle(int fd, Model* model) {
                 std::string hist = sq.cands.empty() ? "" : sq.cands[0].substr(buf.size());          // the zsh-autosuggestions answer, instantly
                 if (hist.find('\n') != std::string::npos) hist.clear();
                 if (!hist.empty() && !conn->send("s\t" + seq + "\t" + buf + "\t" + hist + "\n")) return;
+                auto t0 = std::chrono::steady_clock::now();
                 auto toks = model->complete(sq.prompt, pend->cancel, STOP_BELOW);
-                if (pend->cancel) continue;                                                            // a newer query is waiting
+                long ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+                if (pend->cancel) {                                                                    // a newer query is waiting; the instant history answer was still shown
+                    std::lock_guard<std::mutex> l(ses->mu);
+                    ses->cancelled++;
+                    if (!hist.empty()) ses->events.push_back({{"typed", buf}, {"toks", ordered_json::array()}, {"shown", hist}, {"cands", sq.cands}, {"fs", sq.fs}, {"ms", ms}, {"src", "hist"}, {"cancelled", true}});
+                    continue;
+                }
                 std::string comp = trim_partial_utf8(confident_prefix(toks, THRESHOLD));
                 if (comp.find('\n') != std::string::npos) comp.clear();
                 if (comp.empty()) comp = hist;                                                         // hybrid: the model first, history as the fallback
+                std::string fs_one;                                                                    // third tier (fish-like): the only file/dir/command that tab completion offers
+                if (comp.empty() && sq.fs.size() == 1) {
+                    size_t sp = buf.rfind(' ');
+                    std::string word = sp == std::string::npos ? buf : buf.substr(sp + 1);
+                    if (sq.fs[0].size() > word.size() && sq.fs[0].rfind(word, 0) == 0 && sq.fs[0].find('\n') == std::string::npos) comp = fs_one = sq.fs[0].substr(word.size());
+                }
                 {
                     std::lock_guard<std::mutex> l(ses->mu);
                     ordered_json tj = ordered_json::array();
                     for (auto& [t, p] : toks) tj.push_back({t, round3(p)});
-                    ses->events.push_back({{"typed", buf}, {"toks", tj}, {"shown", comp}, {"cands", sq.cands}, {"fs", sq.fs}});
+                    ses->events.push_back({{"typed", buf}, {"toks", tj}, {"shown", comp}, {"cands", sq.cands}, {"fs", sq.fs}, {"ms", ms}, {"src", comp.empty() ? "" : comp == fs_one ? "fs" : comp == hist ? "hist" : "model"}});
                 }
                 if (!comp.empty() && comp != hist && !conn->send("s\t" + seq + "\t" + buf + "\t" + comp + "\n")) return;
                 if (!conn->send("d\t" + seq + "\n")) return;
@@ -340,9 +358,11 @@ void handle(int fd, Model* model) {
             auto f = split(acc.substr(0, nl), '\t');
             if (f[0] == "c" && f.size() >= 5) {
                 int code = atoi(f[1].c_str());
+                auto t0 = std::chrono::steady_clock::now();
                 auto git = git_state(f[2]);                                                            // outside the session lock: up to 1.5 s
+                long git_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
                 std::lock_guard<std::mutex> l(ses->mu);
-                ses->update(code, f[2], f[3], join_from(f, 4), std::move(git));
+                ses->update(code, f[2], f[3], join_from(f, 4), std::move(git), git_ms);
             } else if (f[0] == "a") {
                 std::lock_guard<std::mutex> l(ses->mu);
                 ses->accepted = true;
@@ -392,6 +412,42 @@ std::string exe_dir() {
     return n > 0 ? fs::path(std::string(buf, n)).parent_path().string() : ".";
 }
 
+// The logged events of a shadow log re-run with the current model: same prompt (context + typed + the logged candidates), a fresh greedy decode, and
+// the model's probability of every history / fs candidate. Output = the shadow record with `toks` replaced (the old ones are in `toks_logged`) plus
+// `cand_toks` / `fs_toks` ([[piece, p], ..] per candidate, last piece "<|end|>"; null when the candidate does not extend what was typed).
+int replay(const std::string& path, Model& m) {
+    std::atomic<bool> never{false};
+    std::ifstream in(path);
+    auto tj = [](const std::vector<Tok>& v) { ordered_json a = ordered_json::array(); for (auto& [t, p] : v) a.push_back({t, round3(p)}); return a; };
+    long n = 0;
+    for (std::string line; std::getline(in, line);) {
+        auto rec = ordered_json::parse(line, nullptr, false);
+        if (rec.is_discarded() || !rec.contains("events")) continue;
+        for (auto& e : rec["events"]) {
+            if (!e.contains("fs")) continue;                                     // written by the Python daemon: a different prompt
+            std::string typed = e["typed"], pr = terllm::prompt(rec["ctx"], typed, e["cands"].get<std::vector<std::string>>(), e["fs"].get<std::vector<std::string>>());
+            e["toks_logged"] = e["toks"];
+            e["toks"] = tj(m.complete(pr, never, STOP_BELOW));
+            size_t sp = typed.rfind(' ');
+            std::string word = sp == std::string::npos ? typed : typed.substr(sp + 1);
+            ordered_json ct = ordered_json::array(), ft = ordered_json::array();
+            for (auto& c : e["cands"]) {
+                std::string cs = c;
+                ct.push_back(cs.size() > typed.size() && cs.rfind(typed, 0) == 0 ? tj(m.score(pr, cs.substr(typed.size()), never)) : ordered_json(nullptr));
+            }
+            for (auto& c : e["fs"]) {
+                std::string cs = c;
+                ft.push_back(cs.size() > word.size() && cs.rfind(word, 0) == 0 ? tj(m.score(pr, cs.substr(word.size()), never)) : ordered_json(nullptr));
+            }
+            e["cand_toks"] = ct;
+            e["fs_toks"] = ft;
+            if (++n % 200 == 0) std::cerr << n << " events\n";
+        }
+        std::cout << rec.dump(-1, ' ', false, ordered_json::error_handler_t::replace) << "\n";
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -401,7 +457,7 @@ int main(int argc, char** argv) {
     std::string model_path = exe_dir() + "/../models/gguf/" + TERLLM_MODEL;
     int threads = 4;
     double idle = 15;
-    std::string bench;
+    std::string bench, replay_path;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&] { if (i + 1 >= argc) { std::cerr << "missing value for " << a << "\n"; exit(2); } return std::string(argv[++i]); };
@@ -412,10 +468,15 @@ int main(int argc, char** argv) {
         else if (a == "--idle") idle = atof(next().c_str());
         else if (a == "--no-fs") FS = false;
         else if (a == "--bench") bench = next();
+        else if (a == "--replay") replay_path = next();
         else if (a == "--stop-below") STOP_BELOW = atof(next().c_str());
-        else { std::cerr << "usage: terllmd [--model FILE] [--threads N] [--threshold P] [--idle MIN] [--stop-below P] [--no-fs] | --relay SOCK | --bench FILE\n"; return 2; }
+        else { std::cerr << "usage: terllmd [--model FILE] [--threads N] [--threshold P] [--idle MIN] [--stop-below P] [--no-fs] | --relay SOCK | --bench FILE | --replay SHADOW.jsonl\n"; return 2; }
     }
     if (STOP_BELOW < 0) STOP_BELOW = std::min(0.5, THRESHOLD);
+    if (!replay_path.empty()) {
+        Model m(model_path, threads);
+        return replay(replay_path, m);
+    }
     if (!bench.empty()) {
         Model m(model_path, threads);
         std::atomic<bool> never{false};

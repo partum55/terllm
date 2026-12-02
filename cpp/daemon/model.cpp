@@ -49,9 +49,9 @@ void Model::reset_cache() {
     cached_.clear();
 }
 
-std::vector<Tok> Model::complete(const std::string& prompt, const std::atomic<bool>& cancel, double stop_below, int n_predict) {
-    std::lock_guard<std::mutex> lock(mu_);
-    if (cancel.load()) return {};
+// Tokenizes `prompt`, reuses the KV cache for the common token prefix and evaluates the rest; the logits of the last prompt token are ready afterwards.
+// Returns the number of prompt tokens, 0 when it does not fit / was aborted / failed. The caller holds mu_ and clears the abort callback.
+int Model::prefill(const std::string& prompt, const std::atomic<bool>& cancel, int reserve) {
     static const bool nocache = getenv("TERLLM_NOCACHE") != nullptr;      // parity checks: evaluate every prompt from scratch
     if (nocache) reset_cache();
     std::vector<llama_token> toks(prompt.size() + 8);
@@ -60,7 +60,7 @@ std::vector<Tok> Model::complete(const std::string& prompt, const std::atomic<bo
         toks.resize(-n);
         n = llama_tokenize(vocab_, prompt.data(), prompt.size(), toks.data(), toks.size(), true, true);
     }
-    if (n <= 0 || n > n_ctx_ - n_predict - 1) return {};
+    if (n <= 0 || n > n_ctx_ - reserve - 1) return 0;
     toks.resize(n);
 
     size_t keep = 0;                                           // longest common token prefix with what the KV cache holds
@@ -73,16 +73,71 @@ std::vector<Tok> Model::complete(const std::string& prompt, const std::atomic<bo
     cached_.resize(keep);
 
     llama_set_abort_callback(ctx_, [](void* p) { return static_cast<const std::atomic<bool>*>(p)->load(); }, const_cast<std::atomic<bool>*>(&cancel));
+    for (size_t i = keep; i < (size_t)n; i += 512) {
+        int32_t count = std::min<int>(512, n - i);
+        if (llama_decode(ctx_, llama_batch_get_one(toks.data() + i, count)) != 0) {      // aborted or failed: the cache is in an unknown state
+            reset_cache();
+            return 0;
+        }
+        cached_.insert(cached_.end(), toks.begin() + i, toks.begin() + i + count);
+    }
+    return n;
+}
+
+double Model::prob_of(const float* lg, int tok) const {
+    const int n_vocab = llama_vocab_n_tokens(vocab_);
+    float mx = lg[0];
+    for (int v = 1; v < n_vocab; v++) mx = std::max(mx, lg[v]);
+    double sum = 0;
+    for (int v = 0; v < n_vocab; v++) sum += std::exp((double)lg[v] - mx);
+    return std::exp((double)lg[tok] - mx) / sum;
+}
+
+std::vector<Tok> Model::score(const std::string& prompt, const std::string& continuation, const std::atomic<bool>& cancel) {
+    std::lock_guard<std::mutex> lock(mu_);
+    std::vector<Tok> out;
+    if (cancel.load() || continuation.empty()) return out;
+    std::vector<llama_token> ct(continuation.size() + 8);               // the continuation is tokenized on its own, as in training (prompt | completion)
+    int m = llama_tokenize(vocab_, continuation.data(), continuation.size(), ct.data(), ct.size(), false, true);
+    if (m < 0) {
+        ct.resize(-m);
+        m = llama_tokenize(vocab_, continuation.data(), continuation.size(), ct.data(), ct.size(), false, true);
+    }
+    if (m <= 0) return out;
+    ct.resize(m);
+    int n = prefill(prompt, cancel, m + 1);
+    if (!n) { llama_set_abort_callback(ctx_, nullptr, nullptr); return out; }
+    out.push_back({piece(ct[0]), prob_of(llama_get_logits_ith(ctx_, -1), ct[0])});    // first token: from the last prompt token's logits
+    llama_batch b = llama_batch_init(m, 0, 1);
+    for (int i = 0; i < m; i++) {                                        // logits at every position: position i predicts token i+1 (and <|end|> after the last)
+        b.token[i] = ct[i]; b.pos[i] = n + i; b.n_seq_id[i] = 1; b.seq_id[i][0] = 0; b.logits[i] = 1;
+    }
+    b.n_tokens = m;
+    if (llama_decode(ctx_, b) == 0) {
+        for (int i = 0; i < m; i++) {
+            const float* lg = llama_get_logits_ith(ctx_, i);
+            int next = i + 1 < m ? ct[i + 1] : end_id_;
+            out.push_back({i + 1 < m ? piece(ct[i + 1]) : "<|end|>", prob_of(lg, next)});
+        }
+    } else out.clear();
+    llama_batch_free(b);
+    llama_memory_seq_rm(llama_get_memory(ctx_), 0, n, -1);               // keep only the prompt in the cache
+    llama_set_abort_callback(ctx_, nullptr, nullptr);
+    return out;
+}
+
+std::vector<Tok> Model::complete(const std::string& prompt, const std::atomic<bool>& cancel, double stop_below, int n_predict) {
+    std::lock_guard<std::mutex> lock(mu_);
+    if (cancel.load()) return {};
+    if (!prefill(prompt, cancel, n_predict)) return {};
     auto decode = [&](llama_token* p, int32_t count) {
-        if (llama_decode(ctx_, llama_batch_get_one(p, count)) != 0) {      // aborted or failed: the cache is in an unknown state
+        if (llama_decode(ctx_, llama_batch_get_one(p, count)) != 0) {
             reset_cache();
             return false;
         }
         cached_.insert(cached_.end(), p, p + count);
         return true;
     };
-    for (size_t i = keep; i < (size_t)n; i += 512)
-        if (!decode(toks.data() + i, std::min<int>(512, n - i))) return {};
 
     std::vector<Tok> out;
     const int n_vocab = llama_vocab_n_tokens(vocab_);

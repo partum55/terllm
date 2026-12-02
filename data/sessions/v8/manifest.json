@@ -1,0 +1,303 @@
+{
+ "version": 8,
+ "generator_commit": "6cb1cc563d1c638f544ac345595c4a0293bee250",
+ "sessions": 220846,
+ "shards": [
+  "shard-00000.jsonl.zst"
+ ],
+ "per_class": {
+  "created_use": {
+   "sessions": 28000,
+   "share": 0.1268,
+   "target_steps": 33656,
+   "templates": 48
+  },
+  "chained": {
+   "sessions": 25615,
+   "share": 0.116,
+   "target_steps": 77003,
+   "templates": 39
+  },
+  "error_fix": {
+   "sessions": 41690,
+   "share": 0.1888,
+   "target_steps": 62609,
+   "templates": 853
+  },
+  "state_action": {
+   "sessions": 29845,
+   "share": 0.1351,
+   "target_steps": 31005,
+   "templates": 71
+  },
+  "routine": {
+   "sessions": 26000,
+   "share": 0.1177,
+   "target_steps": 55183,
+   "templates": 108
+  },
+  "nav_noise": {
+   "sessions": 13491,
+   "share": 0.0611,
+   "target_steps": 31768,
+   "templates": 27
+  },
+  "t2c": {
+   "sessions": 26785,
+   "share": 0.1213,
+   "target_steps": 26785,
+   "templates": 7638
+  },
+  "paths": {
+   "sessions": 29420,
+   "share": 0.1332,
+   "target_steps": 79295,
+   "templates": 61
+  }
+ },
+ "per_source": {
+  "seed": 203775,
+  "tldr": 11963,
+  "nl2bash": 5108
+ },
+ "templates": 8845,
+ "top_templates": [
+  [
+   "chained.clone_c",
+   852,
+   0.0039
+  ],
+  [
+   "chained.clone_c/cmake",
+   852,
+   0.0039
+  ],
+  [
+   "chained.clone_node",
+   852,
+   0.0039
+  ],
+  [
+   "chained.clone_node/pnpm",
+   851,
+   0.0039
+  ],
+  [
+   "chained.clone_node/test",
+   851,
+   0.0039
+  ]
+ ],
+ "target_commands": {
+  "total": 397304,
+  "unique": 124541,
+  "unique_ratio": 0.3135,
+  "distinct_1gram": {
+   "distinct": 99488,
+   "total": 1067703,
+   "ratio": 0.0932
+  },
+  "distinct_2gram": {
+   "distinct": 153773,
+   "total": 670399,
+   "ratio": 0.2294
+  },
+  "distinct_3gram": {
+   "distinct": 86916,
+   "total": 317627,
+   "ratio": 0.2736
+  }
+ },
+ "top30_programs": [
+  [
+   "cd",
+   46171,
+   0.1162
+  ],
+  [
+   "git",
+   40935,
+   0.103
+  ],
+  [
+   "ls",
+   28488,
+   0.0717
+  ],
+  [
+   "apt",
+   22445,
+   0.0565
+  ],
+  [
+   "pip",
+   21340,
+   0.0537
+  ],
+  [
+   "npm",
+   15845,
+   0.0399
+  ],
+  [
+   "cat",
+   14438,
+   0.0363
+  ],
+  [
+   "make",
+   11112,
+   0.028
+  ],
+  [
+   "python",
+   10493,
+   0.0264
+  ],
+  [
+   "tar",
+   9798,
+   0.0247
+  ],
+  [
+   "cmake",
+   9619,
+   0.0242
+  ],
+  [
+   "cargo",
+   9518,
+   0.024
+  ],
+  [
+   "rm",
+   7859,
+   0.0198
+  ],
+  [
+   "docker",
+   7064,
+   0.0178
+  ],
+  [
+   "echo",
+   6691,
+   0.0168
+  ],
+  [
+   "source",
+   6634,
+   0.0167
+  ],
+  [
+   "python3",
+   5737,
+   0.0144
+  ],
+  [
+   "touch",
+   5610,
+   0.0141
+  ],
+  [
+   "mv",
+   5438,
+   0.0137
+  ],
+  [
+   "cp",
+   5128,
+   0.0129
+  ],
+  [
+   "main",
+   4778,
+   0.012
+  ],
+  [
+   "wc",
+   4515,
+   0.0114
+  ],
+  [
+   "less",
+   4473,
+   0.0113
+  ],
+  [
+   "gh",
+   4446,
+   0.0112
+  ],
+  [
+   "mkdir",
+   4013,
+   0.0101
+  ],
+  [
+   "tail",
+   3910,
+   0.0098
+  ],
+  [
+   "kubectl",
+   3817,
+   0.0096
+  ],
+  [
+   "head",
+   3430,
+   0.0086
+  ],
+  [
+   "pwd",
+   3411,
+   0.0086
+  ],
+  [
+   "find",
+   3256,
+   0.0082
+  ]
+ ],
+ "distinct_programs": 5942,
+ "unverified_steps_share": 0.1041,
+ "flags": {
+  "checked_targets": 211039,
+  "with_unknown_flag": 0,
+  "rate": 0.0,
+  "top_unknown": []
+ },
+ "bash_n_failures": [],
+ "secret_sessions": 0,
+ "exact_dup_sessions": 0,
+ "split": {
+  "train_sessions": 211299,
+  "val_sessions": 9547,
+  "train_templates": 8414,
+  "val_templates": 431
+ },
+ "tokens": {
+  "sample": 4000,
+  "avg_tokens_per_example": 49.9,
+  "max_in_sample": 124,
+  "examples_rendered": 1088019,
+  "estimated_total_tokens": 54276915
+ },
+ "simulator_agreement": {
+  "step": 1.0,
+  "session": 1.0,
+  "sessions_replayed": 800,
+  "opaque_steps_excluded": 343
+ },
+ "gates": {
+  "no_duplicate_ids": true,
+  "no_exact_duplicates": true,
+  "template_cap<=0.5%": true,
+  "program_cap<=15%": true,
+  "no_secrets": true,
+  "bash_n_clean": null,
+  "val_split_by_template": true
+ },
+ "gates_passed": true
+}

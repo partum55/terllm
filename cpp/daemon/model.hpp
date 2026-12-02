@@ -26,7 +26,13 @@ public:
     // several shells type at the same moment.
     std::vector<Tok> complete(const std::string& prompt, const std::atomic<bool>& cancel, double stop_below = 0, int n_predict = 48);
 
+    // Probability of each token of `continuation` (tokenized on its own, like a training completion) after `prompt`, then of <|end|> as the last
+    // entry: how much the model believes a candidate such as a history command or a file name. Empty when aborted or if it does not fit.
+    std::vector<Tok> score(const std::string& prompt, const std::string& continuation, const std::atomic<bool>& cancel);
+
 private:
+    int prefill(const std::string& prompt, const std::atomic<bool>& cancel, int reserve);
+    double prob_of(const float* logits, int tok) const;
     std::string piece(int32_t tok) const;
     void reset_cache();
 

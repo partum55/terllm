@@ -12,6 +12,7 @@ int cmd_quality_check(int argc, char** argv);
 int cmd_build(int argc, char** argv);
 int cmd_export(int argc, char** argv);
 int cmd_gates(int argc, char** argv);
+int cmd_export_shadow(int argc, char** argv);
 
 int main(int argc, char** argv) {
     if (argc >= 2 && !strcmp(argv[1], "replay")) return cmd_replay(argc - 2, argv + 2);
@@ -21,6 +22,7 @@ int main(int argc, char** argv) {
     if (argc >= 2 && !strcmp(argv[1], "quality-check")) return cmd_quality_check(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "build")) return cmd_build(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "export")) return cmd_export(argc - 2, argv + 2);
+    if (argc >= 2 && !strcmp(argv[1], "export-shadow")) return cmd_export_shadow(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "gates")) return cmd_gates(argc - 2, argv + 2);
     std::cerr << "usage: terllm-data replay SHARD.jsonl.zst [--n N] [--source S] [--show K] [--data-dir DIR]\n";
     return 2;
