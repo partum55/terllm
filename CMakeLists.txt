@@ -8,7 +8,7 @@ endif()
 
 # TERLLM_PORTABLE=ON: AVX2 build that runs on any x86-64 v3 CPU (the .deb); OFF: tuned for this machine.
 option(TERLLM_PORTABLE "portable AVX2 build" OFF)
-set(TERLLM_MODEL "terllm-v4-q4_k_m.gguf" CACHE STRING "default model file name under <prefix>/models/gguf")
+set(TERLLM_MODEL "terllm-v5-q4_k_m.gguf" CACHE STRING "default model file name under <prefix>/models/gguf")
 
 set(LLAMA_DIR ${CMAKE_SOURCE_DIR}/vendor/llama.cpp)
 if(NOT EXISTS ${LLAMA_DIR}/CMakeLists.txt)

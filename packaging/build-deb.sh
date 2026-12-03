@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Build dist/terllm_<version>_amd64.deb: /usr/lib/terllm/{bin/terllmd, runtime/ (shell plugins), models/gguf/}. terllmd is one static binary
 # (portable AVX2 CPU build with llama.cpp linked in), it finds the model relative to itself.
-#   packaging/build-deb.sh 0.3.0 [models/gguf/terllm-v3-q4_k_m.gguf]       needs: cmake, g++, fakeroot, dpkg-deb, curl, git (llama.cpp and the model are fetched when missing)
+#   packaging/build-deb.sh 0.4.0 [models/gguf/terllm-v5-q4_k_m.gguf]       needs: cmake, g++, fakeroot, dpkg-deb, curl, git (llama.cpp and the model are fetched when missing)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VER=${1:?usage: build-deb.sh <version> [model.gguf]}
-MODEL=${2:-models/gguf/terllm-v3-q4_k_m.gguf}
+MODEL=${2:-models/gguf/terllm-v5-q4_k_m.gguf}
 if [ ! -d vendor/llama.cpp ]; then                       # CI / fresh clone: the pinned llama.cpp revision
   git clone -q https://github.com/ggml-org/llama.cpp vendor/llama.cpp && git -C vendor/llama.cpp checkout -q "$(cat packaging/llama.cpp.rev)"
 fi
-if [ ! -f "$MODEL" ]; then                               # the model lives on Hugging Face (models/ is not in git): terllm-v3-q4_k_m.gguf -> v3/
+if [ ! -f "$MODEL" ]; then                               # the model lives on Hugging Face (models/ is not in git): terllm-v5-q4_k_m.gguf -> v5/
   b=$(basename "$MODEL"); v=${b#terllm-}; v=${v%%-*}; mkdir -p "$(dirname "$MODEL")"
   curl -fL --retry 3 -o "$MODEL" "https://huggingface.co/partum/terllm/resolve/main/$v/$b"
 fi

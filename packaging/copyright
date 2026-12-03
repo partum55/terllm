@@ -2,6 +2,7 @@ terllm: MIT, Copyright (c) 2026 Nazar Mykhailyshchuk (see https://github.com/par
 
 Bundled llama-server (llama.cpp, https://github.com/ggml-org/llama.cpp): MIT, Copyright (c) 2023-2026 The ggml authors.
 
-Bundled model terllm-v3: fine-tuned from SmolLM2-135M (Apache-2.0, https://huggingface.co/HuggingFaceTB/SmolLM2-135M).
+Bundled model terllm-v5: fine-tuned from SmolLM2-135M (Apache-2.0, https://huggingface.co/HuggingFaceTB/SmolLM2-135M).
 Training data includes text-to-command pairs derived from tldr-pages (CC BY 4.0, "tldr-pages team and contributors",
 https://github.com/tldr-pages/tldr) and NL2Bash (MIT, https://github.com/TellinaTool/nl2bash); see data/SOURCES.md in the repository.
+It also includes a small share of the author's own shell usage, with every project, host and user name replaced by a neutral word (terllm-data export-shadow).

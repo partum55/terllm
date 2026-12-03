@@ -12,7 +12,7 @@ zsh-autosuggestions, but the suggestion comes from a model that sees your direct
 Download the `.deb` from the [latest release](https://github.com/partum55/terllm/releases/latest) and install it:
 
 ```sh
-sudo apt install ./terllm_0.3.0_amd64.deb
+sudo apt install ./terllm_0.4.0_amd64.deb
 ```
 
 The package enables terllm in `~/.zshrc` and `~/.bashrc` of every normal user (a marked block; symlinked rc files are left alone and only reported) and
@@ -60,7 +60,8 @@ The prompt format is defined once, in [`cpp/core/render.cpp`](cpp/core/render.cp
 
 [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) fine-tuned (loss on the completion only) on a synthetic corpus of shell sessions:
 
-- ~200k sessions in 8 classes (error recovery, routine git/tools, state-dependent actions, chained commands, navigation, paths, text-to-command, created-then-used files).
+- ~220k sessions in 8 classes (error recovery, routine git/tools, state-dependent actions, chained commands, navigation, paths, text-to-command, created-then-used files), including `claude`, `gh`, `uv`, `hf`, `podman`, `ssh` and home-directory navigation.
+- About 2.3k examples from the author's own shell log (`terllm-data export-shadow`): every word the synthetic corpus does not know (project, host and user names) is replaced by a neutral word, records with IP addresses, e-mail addresses or secret-looking words are dropped.
 - Sessions are scripted from seed scenarios (`scenarios/`), executed by a shell/git/filesystem simulator (`cpp/sim/`) and validated against a real
   Ubuntu container. Text-to-command pairs come from [tldr-pages](https://github.com/tldr-pages/tldr) and [NL2Bash](https://github.com/TellinaTool/nl2bash)
   (see [`data/SOURCES.md`](data/SOURCES.md) for licenses).
@@ -79,6 +80,19 @@ Honest numbers, all measured on synthetic data:
 The model generalises across names but not yet across command and tree shapes, and synthetic scores overstate real use. The number that matters is
 on your own commands, see below.
 
+On a real shell log (the author's, two weeks that were held out of the training data, 313 commands, `terllmd --replay`; precision = the share of shown suggestions that
+were right, saved = the share of typed characters that acceptance would have saved):
+
+| | v3 (0.3.0) | v5 (0.4.0) |
+|---|---|---|
+| Model alone, threshold 0.8 | 65% / 2.3% | 76% / 3.1% |
+| Model alone, without `clear` and `cd` | 45% / 0.6% | 68% / 1.3% |
+| Shown by default (model, else history, else the only tab-completion candidate) | 53% / 6.7% | 53% / 8.0% |
+| History only (like zsh-autosuggestions) | 37% / 6.8% | 37% / 6.8% |
+
+The model is much more often right when it speaks; the gain in saved keystrokes over plain history is small (about 1 point), most of the saving is `cd` and `clear`. One person, one
+machine, a few hundred commands: treat it as a direction, not a benchmark.
+
 ## Measure it on your own shell
 
 The daemon appends a local log of what it suggested for every prefix you typed and what you finally ran to `~/.local/share/terllm/shadow.jsonl`
@@ -86,6 +100,7 @@ The daemon appends a local log of what it suggested for every prefix you typed a
 
 ```sh
 uv run tools/shadow_report.py            # precision and characters saved per confidence threshold
+./build/terllmd --replay ~/.local/share/terllm/shadow.jsonl --model NEW.gguf > replay.jsonl; uv run tools/shadow_report.py replay.jsonl   # the same events with another model
 uv run tools/hist_baseline.py            # what zsh-autosuggestions (history prefix match) achieves on your ~/.zsh_history
 ```
 
