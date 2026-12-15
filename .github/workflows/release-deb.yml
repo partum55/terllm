@@ -11,7 +11,7 @@ jobs:
   deb:
     runs-on: ubuntu-24.04            # oldest supported glibc: the package then runs on newer Ubuntu/Debian too
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ make fakeroot zsh curl ca-certificates git
       - uses: actions/cache@v4                 # the portable llama-server build (about 6 min from scratch)
         with:
