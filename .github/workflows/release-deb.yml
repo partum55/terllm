@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ make fakeroot zsh curl ca-certificates git
-      - uses: actions/cache@v4                 # the portable llama-server build (about 6 min from scratch)
+      - uses: actions/cache@v6                 # the portable llama-server build (about 6 min from scratch)
         with:
           path: packaging/_build
           # only the llama.cpp part is worth caching; terllmd itself rebuilds in seconds
