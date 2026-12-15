@@ -1,15 +1,35 @@
-# terllm
+<h1 align="center">terllm</h1>
 
-Local AI command autocomplete for **zsh** and **bash**. A 135M-parameter model suggests the rest of the command you are typing as grey ghost text, like
-zsh-autosuggestions, but the suggestion comes from a model that sees your directory, git state and recent commands instead of only matching your history.
+<p align="center">
+  <b>Local AI command autocomplete for zsh and bash.</b><br>
+  A 135M-parameter model suggests the rest of the command as grey ghost text, and nothing leaves your machine.
+</p>
+
+<p align="center">
+  <a href="https://github.com/partum55/terllm/releases/latest"><img src="https://img.shields.io/github/v/release/partum55/terllm" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/C%2B%2B-20-00599c" alt="C++20">
+  <img src="https://img.shields.io/badge/llama.cpp-linked%20in-555555" alt="llama.cpp">
+  <a href="https://huggingface.co/partum/terllm"><img src="https://img.shields.io/badge/model-Hugging%20Face-ffcc4d" alt="Model on Hugging Face"></a>
+  <img src="https://img.shields.io/badge/status-alpha-orange" alt="Alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/partum55/terllm/releases/latest">Download .deb</a></b>
+  &nbsp;|&nbsp; <a href="https://huggingface.co/partum/terllm">Model</a> · <a href="data/SOURCES.md">Training data</a>
+  &nbsp;|&nbsp; <a href="#how-good-is-it">How good is it</a>
+</p>
+
+Like zsh-autosuggestions, but the suggestion comes from a model that sees your directory, git state and recent commands
+instead of only matching your history.
 
 - Runs entirely on your CPU: one native C++ daemon with [llama.cpp](https://github.com/ggml-org/llama.cpp) linked in, no Python at runtime. Nothing leaves your machine.
 - Never executes anything. It only draws text; accept it with <kbd>→</kbd> / <kbd>End</kbd> (bash also <kbd>Ctrl-E</kbd>) at the end of the line.
 - Also completes files, directories and commands (fish style): the model is shown what tab completion would offer and decides whether to use it.
 
-## Install (Debian / Ubuntu, amd64)
+## Install
 
-Download the `.deb` from the [latest release](https://github.com/partum55/terllm/releases/latest) and install it:
+On Debian or Ubuntu (amd64), download the `.deb` from the [latest release](https://github.com/partum55/terllm/releases/latest) and install it:
 
 ```sh
 sudo apt install ./terllm_0.4.0_amd64.deb
@@ -23,20 +43,17 @@ Requirements: an x86-64 CPU with AVX2, and zsh or bash >= 5.1.
 
 ### Manual setup
 
-```sh
-source /usr/lib/terllm/runtime/terllm.zsh     # zsh (disables zsh-autosuggestions: both draw in POSTDISPLAY)
-source /usr/lib/terllm/runtime/terllm.bash    # bash >= 5.1
-```
-
-### Build from source
+**zsh** (this turns off zsh-autosuggestions: both draw in `POSTDISPLAY`)
 
 ```sh
-git clone https://github.com/ggml-org/llama.cpp vendor/llama.cpp && git -C vendor/llama.cpp checkout $(cat packaging/llama.cpp.rev)
-cmake -S . -B build && cmake --build build -j       # build/terllmd; the plugins find it next to the checkout
-./build/terllm_tests                                  # prompt-format parity with the Python reference (cpp/tests/golden.json)
+source /usr/lib/terllm/runtime/terllm.zsh
 ```
 
-The model goes to `models/gguf/` ([Hugging Face](https://huggingface.co/partum/terllm); `packaging/build-deb.sh` downloads it).
+**bash** 5.1 or newer
+
+```sh
+source /usr/lib/terllm/runtime/terllm.bash
+```
 
 ## How it works
 
@@ -98,21 +115,85 @@ machine, a few hundred commands: treat it as a direction, not a benchmark.
 The daemon appends a local log of what it suggested for every prefix you typed and what you finally ran to `~/.local/share/terllm/shadow.jsonl`
 (mode 0600, never uploaded, records that look like they contain secrets are skipped). Then:
 
+**Precision and characters saved** per confidence threshold
+
 ```sh
-uv run tools/shadow_report.py            # precision and characters saved per confidence threshold
-./build/terllmd --replay ~/.local/share/terllm/shadow.jsonl --model NEW.gguf > replay.jsonl; uv run tools/shadow_report.py replay.jsonl   # the same events with another model
-uv run tools/hist_baseline.py            # what zsh-autosuggestions (history prefix match) achieves on your ~/.zsh_history
+uv run tools/shadow_report.py
 ```
 
-## Known limits
+**The same events with another model**: replay them, then report on the replay
 
-- Directories with more than 20 matches give the model no candidates, so it guesses names there.
-- Words with quotes, globs, `$`, `=` and similar are not completed.
-- x86-64 with AVX2 only for the packaged build; other platforms need a local llama.cpp build.
-- English commands; the model is small and will be wrong often. Check the suggestion before pressing <kbd>→</kbd> then <kbd>Enter</kbd>.
+```sh
+./build/terllmd --replay ~/.local/share/terllm/shadow.jsonl --model NEW.gguf > replay.jsonl
+```
 
-## Repository layout
+```sh
+uv run tools/shadow_report.py replay.jsonl
+```
 
+**History only**: what zsh-autosuggestions (history prefix match) achieves on your `~/.zsh_history`
+
+```sh
+uv run tools/hist_baseline.py
+```
+
+## Development
+
+### Build from source
+
+**Get llama.cpp** at the pinned revision
+
+```sh
+git clone https://github.com/ggml-org/llama.cpp vendor/llama.cpp
+```
+
+```sh
+git -C vendor/llama.cpp checkout $(cat packaging/llama.cpp.rev)
+```
+
+**Configure**
+
+```sh
+cmake -S . -B build
+```
+
+**Build** (`build/terllmd`; the plugins find it next to the checkout)
+
+```sh
+cmake --build build -j
+```
+
+The model goes to `models/gguf/` ([Hugging Face](https://huggingface.co/partum/terllm); `packaging/build-deb.sh` downloads it).
+
+### Test
+
+**Prompt-format parity** with the Python reference (`cpp/tests/golden.json`)
+
+```sh
+./build/terllm_tests
+```
+
+**Daemon end to end**
+
+```sh
+uv run --no-project python cpp/tests/daemon_test.py
+```
+
+**bash plugin**
+
+```sh
+uv run --no-project --with pyte python tools/test_terllm_bash.py
+```
+
+**Package**
+
+```sh
+packaging/build-deb.sh <version>
+```
+
+Debugging: the daemon logs to `/tmp/terllmd.log`; `TERLLM_SOCK` overrides the socket path.
+
+### Repository layout
 | Path | What |
 |---|---|
 | `cpp/` | the daemon (`daemon/`), prompt rendering and policy (`core/`), tests (`tests/`: golden parity, llama-server parity, latency, daemon end to end) |
@@ -124,9 +205,13 @@ uv run tools/hist_baseline.py            # what zsh-autosuggestions (history pre
 | `train/` | `train.py`: fine-tuning on a CUDA GPU (Colab); the only Python in the training path |
 | `packaging/` | `.deb` build, maintainer scripts; CI builds it on every push and publishes it on `v*` tags |
 
-Debugging: the daemon logs to `/tmp/terllmd.log`; `TERLLM_SOCK` overrides the socket path. Tests: `./build/terllm_tests`,
-`uv run --no-project python cpp/tests/daemon_test.py`, `uv run --no-project --with pyte python tools/test_terllm_bash.py`.
-Package: `packaging/build-deb.sh <version>`.
+
+## Known limits
+
+- Directories with more than 20 matches give the model no candidates, so it guesses names there.
+- Words with quotes, globs, `$`, `=` and similar are not completed.
+- x86-64 with AVX2 only for the packaged build; other platforms need a local llama.cpp build.
+- English commands; the model is small and will be wrong often. Check the suggestion before pressing <kbd>→</kbd> then <kbd>Enter</kbd>.
 
 ## License
 

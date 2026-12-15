@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as the README says.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: v0.1.0 or commit hash
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, browser or runtime version
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text
